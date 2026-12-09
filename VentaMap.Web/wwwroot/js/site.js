@@ -3601,6 +3601,7 @@
     const mapLayout = mapElement.closest("[data-map-layout]");
     const isSocialMapLanding = mapLayout?.classList.contains("social-map-landing");
     const selectionPanel = mapLayout?.querySelector("[data-map-selection-card]");
+    const useMarkerPopup = mapElement.dataset.mapPopupOnSelect === "true";
     const markersEndpoint = String(mapElement.dataset.mapMarkersEndpoint || "").trim();
     const mapSelectionAction = mapElement.dataset.mapSelectionAction || "";
     const selectionViewToggle = mapLayout?.querySelector("[data-map-selection-view-toggle]");
@@ -3610,6 +3611,14 @@
       offset: 18,
       className: "map-hover-popup"
     });
+    const selectionPopup = useMarkerPopup
+      ? new sdk.Popup({
+          closeButton: true,
+          closeOnClick: true,
+          offset: 18,
+          className: "map-selection-popup"
+        })
+      : null;
     const mobileMarkerCard = document.createElement("div");
     mobileMarkerCard.className = "map-mobile-marker-card";
     mobileMarkerCard.hidden = true;
@@ -3717,6 +3726,15 @@
         return;
       }
 
+      if (selectionPopup) {
+        hoverPopup.remove();
+        selectionPopup
+          .setLngLat([marker.lng, marker.lat])
+          .setHTML(buildMapGalleryPopup(marker, { showReportButton: false }))
+          .addTo(instance);
+        return;
+      }
+
       setSelectedMarker(marker);
     };
 
@@ -3738,6 +3756,7 @@
         return matchesQuery && matchesOperation;
       });
       hoverPopup.remove();
+      selectionPopup?.remove();
       mobileMarkerCard.hidden = true;
       mobileMarkerCard.replaceChildren();
       markerInstances.forEach(markerInstance => markerInstance.remove());
@@ -5125,7 +5144,7 @@
     }
   }
 
-  function buildMapGalleryPopup(marker) {
+  function buildMapGalleryPopup(marker, { showReportButton = true } = {}) {
     const title = escapeHtml(marker.title || "");
     const code = escapeHtml(marker.code || "");
     const price = escapeHtml(marker.price || "");
@@ -5164,7 +5183,7 @@
             : `<img src="${firstImage}" alt="${title}" class="gallery-carousel-image" />`}
           ${priceCluster}
           ${navButtons}
-          <button type="button" class="gallery-action-button gallery-report-overlay gallery-tooltip-trigger gallery-tooltip-side report-trigger" data-publication-id="${publicationId}" data-publication-code="${code}" data-publication-title="${title}" data-tooltip-label="Denunciar" aria-label="Denunciar ${title}"><span class="gallery-report-letter" aria-hidden="true">D</span></button>
+          ${showReportButton ? `<button type="button" class="gallery-action-button gallery-report-overlay gallery-tooltip-trigger gallery-tooltip-side report-trigger" data-publication-id="${publicationId}" data-publication-code="${code}" data-publication-title="${title}" data-tooltip-label="Denunciar" aria-label="Denunciar ${title}"><span class="gallery-report-letter" aria-hidden="true">D</span></button>` : ""}
           <span class="gallery-title-overlay gallery-description-tooltip gallery-tooltip-trigger" data-tooltip-label="${buildDescriptionTooltipLabel(marker)}" tabindex="0"><span>${galleryTitle}</span></span>
         </a>
       </article>

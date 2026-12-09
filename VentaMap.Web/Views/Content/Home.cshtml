@@ -8,124 +8,78 @@
     </section>
 }
 
-<section class="explore-launcher" aria-labelledby="explore-launcher-title">
-    <div class="explore-launcher-heading">
-        <span class="eyebrow">Encontrá lo que buscás</span>
-        <h2 id="explore-launcher-title">Comenzá a explorar</h2>
-    </div>
-    <div class="explore-launcher-actions">
-        <a class="explore-launcher-button explore-launcher-button-property" href="/Buscar?group=Inmuebles#search-panel" data-initial-entry-button="explore_properties">
-            <span class="explore-launcher-icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
-            <span>Explorar Inmuebles</span>
-            <i class="fa-solid fa-arrow-right explore-launcher-arrow" aria-hidden="true"></i>
-        </a>
-        <a class="explore-launcher-button explore-launcher-button-map" href="/Buscar?group=Inmuebles&amp;mode=Mapa#browse-results" data-initial-entry-button="properties_map">
-            <span class="explore-launcher-icon" aria-hidden="true"><i class="fa-solid fa-map-location-dot"></i></span>
-            <span>Mapa de Inmuebles</span>
-            <i class="fa-solid fa-arrow-right explore-launcher-arrow" aria-hidden="true"></i>
-        </a>
-        <a class="explore-launcher-button explore-launcher-button-vehicle" href="/Buscar?group=Rodados#search-panel" data-initial-entry-button="explore_vehicles">
-            <span class="explore-launcher-icon" aria-hidden="true"><i class="fa-solid fa-car-side"></i></span>
-            <span>Explorar Rodados</span>
-            <i class="fa-solid fa-arrow-right explore-launcher-arrow" aria-hidden="true"></i>
-        </a>
-        <a class="explore-launcher-button explore-launcher-button-all" href="/Buscar?group=Todos#search-panel" data-initial-entry-button="explore_all">
-            <span class="explore-launcher-icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
-            <span>Explorar Todo</span>
-            <i class="fa-solid fa-arrow-right explore-launcher-arrow" aria-hidden="true"></i>
-        </a>
-    </div>
-</section>
+<section class="home-discovery" aria-label="Explorá VentaMap">
+    <aside class="home-explore-bar" aria-labelledby="explore-launcher-title">
+        <div class="home-explore-heading">
+            <h2 id="explore-launcher-title">Comenzá<br />a explorar</h2>
+        </div>
+        <nav class="home-explore-links" aria-label="Exploraciones rápidas">
+            <a href="/Buscar?group=Inmuebles#search-panel" data-initial-entry-button="explore_properties"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Inmuebles</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a href="/Buscar?group=Rodados#search-panel" data-initial-entry-button="explore_vehicles"><i class="fa-solid fa-car-side" aria-hidden="true"></i><span>Rodados</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+            <a href="/Buscar?group=Todos#search-panel" data-initial-entry-button="explore_all"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>Todo VentaMap</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+        </nav>
+        <a class="home-publish-link" href="/Publications/Create" data-initial-entry-button="publish_now"><i class="fa-solid fa-plus" aria-hidden="true"></i> Publicar anuncio</a>
+    </aside>
 
-<section class="hero-shell">
-    <div class="hero-copy">
-        <span class="eyebrow">VentaMap en comunidad</span>
-        <h1>Basta de <span>anuncios sin precios</span>.</h1>
-        <p>VentaMap es una plataforma de <strong>compra venta Argentina</strong> para publicar <strong>anuncios clasificados</strong> con precios visibles. Vender y explorar inmuebles, rodados y otros anuncios es simple, rapido y ordenado. Si algun dato no corresponde, la comunidad puede denunciarlo para mantener el espacio ordenado. Estas denuncias ubican los anuncios en <strong>la papelera</strong>.</p>
-        <div class="hero-actions">
-            <a class="primary-pill" href="/Publications/Create" data-initial-entry-button="publish_now">Publicar ahora</a>
-            <a class="ghost-pill" href="/Buscar" data-initial-entry-button="view_listings">Ver anuncios</a>
-            <a class="site-rules-pill" href="/Reglas">Reglas del sitio</a>
+    <div class="home-search-intro">
+        <form class="home-minimal-search" action="/Buscar" method="get">
+            <input type="hidden" name="group" value="Todos" />
+            <label for="home-search-query" class="visually-hidden">Qué estás buscando</label>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="home-search-query" name="query" type="search" placeholder="Buscar" autocomplete="off" />
+            <button type="submit" aria-label="Buscar"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+        <div class="home-search-suggestions" aria-label="Búsquedas sugeridas">
+            <span>Probá:</span>
+            <a href="/Buscar?group=Inmuebles&amp;mode=Galeria&amp;query=Casa#browse-results">Casas</a>
+            <a href="/Buscar?group=Inmuebles&amp;mode=Galeria&amp;query=Departamento#browse-results">Departamentos</a>
+            <a href="/Buscar?group=Inmuebles&amp;mode=Galeria&amp;operation=Alquiler#browse-results">Alquileres</a>
+            <a href="/Buscar?group=Rodados&amp;mode=Galeria&amp;query=Auto#browse-results">Autos</a>
+            <a href="/Buscar?group=Rodados&amp;mode=Galeria&amp;query=Camioneta#browse-results">Camionetas</a>
         </div>
     </div>
-    <div class="hero-visual">
-        <div class="hero-stat">
-            <div class="hero-stat-copy">
-                <strong>Vistas por galeria, texto o mapa</strong>
-                <span>Explora fotos en galeria, clasificados en texto y ubicaciones sobre el mapa desde una sola portada.</span>
-            </div>
-            <img class="hero-stat-logo" src="~/images/logo5.png" alt="Logo de VentaMap" />
-        </div>
-    </div>
-</section>
 
-<section class="catalog-promo" aria-labelledby="catalog-promo-title">
-    <div class="catalog-promo-copy">
-        <span class="eyebrow">Tu vidriera digital</span>
-        <h2 id="catalog-promo-title">Creá tu catálogo digital</h2>
-        <p>Ofrecé tus inmuebles, rodados, embarcaciones o <strong>productos que vendas</strong>. Vas a tener un micrositio dentro de VentaMap, como este:</p>
-        <p class="catalog-promo-company">Podés crearlo dando de alta tu <a href="/Account/Register?accountType=Company"><strong>usuario empresa/emprendedor clickeando aquí</strong></a>.</p>
-        <div class="catalog-promo-contact">
-            <strong>¿Querés más información?</strong>
-            <span>Dejá tu teléfono o mail y te contactamos.</span>
-            <button type="button"
-                    class="primary-pill catalog-promo-button"
-                    data-suggestion-open="true"
-                    data-suggestion-title="Creá tu catálogo digital"
-                    data-suggestion-intro="Dejanos un teléfono o email para contarte cómo crear tu micrositio dentro de VentaMap."
-                    data-suggestion-label="Teléfono o email"
-                    data-suggestion-placeholder="Ej. 341 555 1234 o nombre@empresa.com"
-                    data-suggestion-prefix="CATALOGO DIGITAL - Contacto: "
-                    data-suggestion-submit-label="Enviar consulta"
-                    data-initial-entry-button="catalog_more_info">
-                Quiero más información
+    <section class="home-map-preview home-map-layout" data-map-layout aria-label="Mapa de inmuebles">
+        <div class="home-map-nearby-title">
+            <strong>Inmuebles cerca de</strong>
+            @if (!string.IsNullOrWhiteSpace(Model.UserLocalityLabel))
+            {
+                <button type="button" data-open-locality-picker="true" data-locality-label="@Model.UserLocalityLabel">@Model.UserLocalityLabel</button>
+            }
+            else
+            {
+                <button type="button" data-open-locality-picker="true">tu zona</button>
+            }
+        </div>
+        <div class="map-canvas" id="map"
+             data-map-style-url="@Model.MapStyleUrl"
+             data-map-tiles-url="@Model.MapTilesUrlTemplate"
+             data-map-attribution="@Model.MapAttributionHtml"
+             data-map-initial-lat="@Model.UserLocalityLatitude"
+             data-map-initial-lng="@Model.UserLocalityLongitude"
+             data-map-markers-endpoint="@Model.MapMarkersApiEndpoint"
+             data-map-popup-on-select="true"
+             data-markers='@Model.MarkersJson'>
+            @if (string.IsNullOrWhiteSpace(Model.MapStyleUrl) && string.IsNullOrWhiteSpace(Model.MapTilesUrlTemplate))
+            {
+                <div class="map-placeholder">
+                    <h2>Mapa de inmuebles</h2>
+                    <p>El mapa se mostrará cuando esté configurado.</p>
+                </div>
+            }
+        </div>
+        <div class="map-mobile-fullscreen-action" data-map-mobile-fullscreen-action>
+            <button type="button" class="ghost-pill compact map-fullscreen-trigger" data-map-mobile-fullscreen-trigger>
+                Ver mapa en pantalla completa
             </button>
         </div>
-    </div>
-    <div class="catalog-promo-preview"
-         aria-label="Vista previa del catálogo digital de Horizonte Propiedades"
-         data-catalog-promo-preview
-         data-gallery-src="/images/catalogo-horizonte-propiedades-galeria.png"
-         data-map-src="/images/catalogo-horizonte-propiedades-mapa.png">
-        <div class="catalog-promo-mode-switcher" role="group" aria-label="Modo de la vista previa">
-            <button type="button" class="is-active" data-catalog-promo-mode="gallery" aria-pressed="true">
-                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
-                <span>Galería</span>
-            </button>
-            <button type="button" data-catalog-promo-mode="map" aria-pressed="false">
-                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
-                <span>Mapa</span>
-            </button>
-        </div>
-        <button type="button"
-                class="catalog-promo-zoom-button"
-                data-catalog-promo-zoom-open
-                aria-haspopup="dialog"
-                aria-controls="catalogPromoZoomModal"
-                aria-label="Ampliar vista previa del catálogo digital">
-            <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
-            <span>Zoom</span>
-        </button>
-        <img data-catalog-promo-preview-image
-             src="~/images/catalogo-horizonte-propiedades-galeria.png"
-             alt="Vista previa del catálogo digital de Horizonte Propiedades" />
-    </div>
+    </section>
 </section>
 
-<div class="preview-overlay catalog-promo-zoom-overlay" id="catalogPromoZoomModal" hidden>
-    <div class="preview-backdrop" data-catalog-promo-zoom-close></div>
-    <div class="preview-dialog catalog-promo-zoom-dialog"
-         role="dialog"
-         aria-modal="true"
-         aria-label="Vista ampliada del catálogo digital">
-        <button type="button" class="btn-close catalog-promo-zoom-close" data-catalog-promo-zoom-close aria-label="Cerrar vista ampliada"></button>
-        <img data-catalog-promo-zoom-image
-             src="~/images/catalogo-horizonte-propiedades-galeria.png"
-             alt="Vista ampliada del catálogo digital de Horizonte Propiedades" />
+<section class="home-catalog-link" aria-label="Catálogo digital para inmobiliarias">
+    <div>
+        <h2>¿Sos inmobiliaria? ¿Tenés un negocio o emprendimiento?</h2>
+        <p>Creá tu catálogo digital y mostrale tus propiedades/productos a nuevos clientes.</p>
     </div>
-</div>
-
-<section class="status-banner civic-banner">
-    <strong>La comunidad decide.</strong>
-    <span>Los anuncios denunciados se moverán a la papelera de reciclaje para ser analizados en detalle.</span>
+    <a class="ghost-pill" href="/CatalogoDigital" data-initial-entry-button="catalog_more_info">Contame más <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
 </section>

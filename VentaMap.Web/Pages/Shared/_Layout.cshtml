@@ -209,8 +209,10 @@
         var selectedHeaderGroupNames = await PublicationGroupPreferenceService.GetPreferredGroupNamesAsync(Context);
         var headerGroups = await PublicationGroupPreferenceService.GetHeaderGroupsAsync(Context);
         var currentHeaderLocality = navigationLocality?.DisplayLabel ?? string.Empty;
-        var shouldPromptGuestLocality = !isAuthenticated
-            && await NavigationLocalityService.GetCookieLocalityAsync(Context) is null;
+        // Para visitantes usamos Santa Fe, Santa Fe como localidad inicial sin
+        // interrumpir la navegación. La persona puede cambiarla cuando quiera
+        // desde el selector de localidad de la interfaz.
+        var shouldPromptGuestLocality = false;
         var chatBaseUrl = (Configuration["Chat:BaseUrl"] ?? string.Empty).Trim().TrimEnd('/');
         if (chatBaseUrl.Contains(".example.com", StringComparison.OrdinalIgnoreCase))
         {
