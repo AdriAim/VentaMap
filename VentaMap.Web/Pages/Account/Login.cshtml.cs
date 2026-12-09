@@ -41,7 +41,10 @@ public class LoginModel(AuthService authService, IConfiguration configuration) :
         }
 
         await authService.SignInAsync(user);
-        return LocalRedirect(Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/Account/Login");
+        // Evita volver a la propia pantalla de acceso cuando no existe una URL
+        // local de retorno válida. Además de ser mejor UX, evita que los bots
+        // queden en una cadena de login con parámetros returnUrl.
+        return LocalRedirect(Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
     }
 
     public IActionResult OnPostGoogle()
@@ -52,7 +55,7 @@ public class LoginModel(AuthService authService, IConfiguration configuration) :
             return Page();
         }
 
-        var properties = new AuthenticationProperties { RedirectUri = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : "/Account/Login" };
+        var properties = new AuthenticationProperties { RedirectUri = Url.IsLocalUrl(ReturnUrl) ? ReturnUrl : "/" };
         return Challenge(properties, "Google");
     }
 

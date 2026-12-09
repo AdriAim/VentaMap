@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff6f4"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#effbf7"/></linearGradient>
+    <linearGradient id="red" x1="0" x2="1"><stop stop-color="#ff4f60"/><stop offset="1" stop-color="#ff7867"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1f2940" flood-opacity=".13"/></filter>
+    <clipPath id="topShot"><rect x="434" y="484" width="560" height="210" rx="20"/></clipPath>
+    <clipPath id="midShot"><rect x="550" y="785" width="395" height="244" rx="20"/></clipPath>
+    <clipPath id="mapShot"><rect x="550" y="1352" width="395" height="244" rx="20"/></clipPath>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)"/>
+  <path d="M0 0h300c-64 112-142 130-300 185z" fill="#ffd9d9" opacity=".75"/>
+  <circle cx="1030" cy="150" r="180" fill="#dbf7ea" opacity=".6"/>
+  <image href="file:///E:/Proyectos/VentaMap/VentaMap.Web/wwwroot/images/guia-publicar-ia/logo-ventamap.png" x="423" y="42" width="92" height="92" preserveAspectRatio="xMidYMid slice"/>
+  <text x="540" y="176" text-anchor="middle" font-family="Arial, sans-serif" font-size="39" font-weight="800" fill="#1f2940">VentaMap</text>
+  <text x="540" y="270" text-anchor="middle" font-family="Georgia, serif" font-size="70" font-weight="700" fill="#1f2940">Publicá tu anuncio con IA</text>
+  <text x="540" y="322" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" fill="#66718a">Una guía rápida desde tu celular</text>
+  <rect x="42" y="365" width="996" height="320" rx="34" fill="#fff" filter="url(#shadow)"/>
+  <rect x="72" y="397" width="66" height="66" rx="20" fill="url(#red)"/>
+  <text x="105" y="441" text-anchor="middle" font-family="Arial" font-size="31" font-weight="800" fill="#fff">1</text>
+  <text x="165" y="425" font-family="Arial" font-size="31" font-weight="800" fill="#1f2940">Ingresá a “Publicar con IA”</text>
+  <text x="165" y="466" font-family="Arial" font-size="24" fill="#66718a">Desde el inicio de VentaMap, tocá “Publicar con IA”.</text>
+  <g clip-path="url(#topShot)"><image href="file:///E:/Proyectos/VentaMap/VentaMap.Web/wwwroot/images/guia-publicar-ia/paso-1-inicio.png" x="434" y="484" width="560" height="210" preserveAspectRatio="xMidYMin slice"/></g>
+  <rect x="42" y="720" width="996" height="438" rx="34" fill="#fff" filter="url(#shadow)"/>
+  <rect x="72" y="752" width="66" height="66" rx="20" fill="url(#red)"/>
+  <text x="105" y="796" text-anchor="middle" font-family="Arial" font-size="31" font-weight="800" fill="#fff">2</text>
+  <text x="165" y="782" font-family="Arial" font-size="31" font-weight="800" fill="#1f2940">Subí fotos y videos</text>
+  <text x="72" y="849" font-family="Arial" font-size="23" fill="#66718a">Elegí fotos y videos. La IA analizará las fotos y el texto</text>
+  <text x="72" y="881" font-family="Arial" font-size="23" fill="#66718a">de la imagen —si es un flyer— para complementar el texto</text>
+  <text x="72" y="913" font-family="Arial" font-size="23" fill="#66718a">descriptivo.</text>
+  <g clip-path="url(#midShot)"><image href="file:///E:/Proyectos/VentaMap/VentaMap.Web/wwwroot/images/guia-publicar-ia/paso-2-ia.png" x="550" y="785" width="395" height="244" preserveAspectRatio="xMidYMin slice"/></g>
+  <rect x="42" y="1190" width="996" height="438" rx="34" fill="#fff" filter="url(#shadow)"/>
+  <rect x="72" y="1222" width="66" height="66" rx="20" fill="url(#red)"/>
+  <text x="105" y="1266" text-anchor="middle" font-family="Arial" font-size="31" font-weight="800" fill="#fff">3</text>
+  <text x="165" y="1252" font-family="Arial" font-size="31" font-weight="800" fill="#1f2940">Contale a la IA</text>
+  <text x="72" y="1319" font-family="Arial" font-size="23" fill="#66718a">Pegá o escribí los datos que tengas / adjuntá un archivo</text>
+  <text x="72" y="1351" font-family="Arial" font-size="23" fill="#66718a">.txt / dictalos con el micrófono del celular. La IA arma</text>
+  <text x="72" y="1383" font-family="Arial" font-size="23" fill="#66718a">una primera versión del anuncio.</text>
+  <g clip-path="url(#mapShot)"><image href="file:///E:/Proyectos/VentaMap/VentaMap.Web/wwwroot/images/guia-publicar-ia/paso-2-ia.png" x="550" y="1352" width="395" height="244" preserveAspectRatio="xMidYMin slice"/></g>
+  <rect x="42" y="1662" width="996" height="160" rx="34" fill="#fff" filter="url(#shadow)"/>
+  <rect x="72" y="1690" width="66" height="66" rx="20" fill="url(#red)"/>
+  <text x="105" y="1734" text-anchor="middle" font-family="Arial" font-size="31" font-weight="800" fill="#fff">4</text>
+  <text x="165" y="1719" font-family="Arial" font-size="31" font-weight="800" fill="#1f2940">Sumá ubicación</text>
+  <text x="165" y="1753" font-family="Arial" font-size="20" fill="#66718a">Si ingresaste una dirección clara, se ubicará automáticamente.</text>
+  <text x="165" y="1781" font-family="Arial" font-size="20" fill="#66718a">Si no, marcá la zona en el mapa. Es opcional.</text>
+  <rect x="155" y="1850" width="770" height="52" rx="26" fill="url(#red)"/>
+  <text x="540" y="1886" text-anchor="middle" font-family="Arial" font-size="29" font-weight="800" fill="#fff">www.ventamap.com.ar</text>
+</svg>

@@ -276,6 +276,11 @@ app.Use(async (context, next) =>
     await next();
 });
 app.MapControllers();
+// Keep historic links working but consolidate every publication under the
+// public, human-readable URL. This prevents Google from treating the two
+// addresses as separate alternate pages.
+app.MapGet("/Publications/Details/{id:int}", (int id, HttpContext context) =>
+    Results.Redirect($"/anuncio/{id}{context.Request.QueryString}", permanent: true));
 app.MapRazorPages();
 app.MapMcp("/mcp").RequireRateLimiting("mcp-public");
 app.MapGet("/MisPublicaciones", () => Results.Redirect("/MisAnuncios", permanent: true));
@@ -301,7 +306,7 @@ app.MapGet("/sitemap.xml", async (HttpContext context, VentaMapDbContext db) =>
             && (publication.User == null || !publication.User.IsDebugUser))
         .Select(publication => new { publication.Id, publication.CreatedAtUtc })
         .ToListAsync();
-    urls.AddRange(publications.Select(publication => ($"{baseUrl}/Publications/Details/{publication.Id}", (DateTime?)publication.CreatedAtUtc)));
+    urls.AddRange(publications.Select(publication => ($"{baseUrl}/anuncio/{publication.Id}", (DateTime?)publication.CreatedAtUtc)));
 
     var document = new System.Xml.Linq.XDocument(
         new System.Xml.Linq.XDeclaration("1.0", "utf-8", null),

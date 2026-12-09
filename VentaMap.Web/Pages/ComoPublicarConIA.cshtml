@@ -1,0 +1,156 @@
+@page "/como-publicar-con-ia"
+@{
+    ViewData["Title"] = "Cómo publicar con IA | VentaMap";
+    ViewData["MetaDescription"] = "Aprendé a publicar tu anuncio con inteligencia artificial en VentaMap, desde el celular.";
+}
+
+<main class="ai-guide" data-ai-guide>
+    <header class="ai-guide__header">
+        <a class="ai-guide__brand" href="/" aria-label="Ir al inicio de VentaMap">
+            <img src="/images/guia-publicar-ia/logo-ventamap.png" alt="Logo de VentaMap" />
+            <span>VentaMap</span>
+        </a>
+        <span class="ai-guide__eyebrow">Guía rápida</span>
+        <h1>Publicá tu anuncio<br />con IA</h1>
+        <p>Seguí estos pasos desde tu celular. La IA prepara una primera versión y vos siempre decidís qué publicar.</p>
+    </header>
+
+    <section class="ai-guide__carousel" aria-label="Pasos para publicar con inteligencia artificial">
+        <div class="ai-guide__viewport" data-guide-viewport tabindex="0" aria-live="polite">
+            <article class="ai-guide__slide is-active" data-guide-slide aria-label="Paso 1 de 5">
+                <div class="ai-guide__number">01 <span>/ 05</span></div>
+                <div class="ai-guide__copy">
+                    <span class="ai-guide__icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+                    <h2>Ingresá a “Publicar con IA”</h2>
+                    <p>Desde el inicio de VentaMap, tocá <strong>“Publicar con IA”</strong>.</p>
+                </div>
+                <figure class="ai-guide__shot ai-guide__shot--wide">
+                    <img src="/images/guia-publicar-ia/paso-1-inicio.png" alt="Menú de VentaMap con la opción Publicar con IA" />
+                </figure>
+            </article>
+
+            <article class="ai-guide__slide" data-guide-slide hidden aria-label="Paso 2 de 5">
+                <div class="ai-guide__number">02 <span>/ 05</span></div>
+                <div class="ai-guide__copy">
+                    <span class="ai-guide__icon"><i class="fa-solid fa-images" aria-hidden="true"></i></span>
+                    <h2>Subí fotos y videos</h2>
+                    <p>Elegí fotos y videos. La IA analizará las fotos y el texto de la imagen —si es un flyer— para complementar el texto descriptivo.</p>
+                </div>
+                <figure class="ai-guide__shot ai-guide__shot--tall">
+                    <img src="/images/guia-publicar-ia/paso-2-ia.png" alt="Pantalla para cargar fotos, video y descripción en Publicación Express" />
+                </figure>
+            </article>
+
+            <article class="ai-guide__slide" data-guide-slide hidden aria-label="Paso 3 de 5">
+                <div class="ai-guide__number">03 <span>/ 05</span></div>
+                <div class="ai-guide__copy">
+                    <span class="ai-guide__icon"><i class="fa-solid fa-microphone-lines" aria-hidden="true"></i></span>
+                    <h2>Contale a la IA</h2>
+                    <p>Pegá o escribí los datos que tengas, adjuntá un archivo <code>.txt</code> o dictalos con el micrófono del celular. La IA arma una primera versión del anuncio.</p>
+                </div>
+                <figure class="ai-guide__shot ai-guide__shot--tall">
+                    <img src="/images/guia-publicar-ia/paso-2-ia.png" alt="Campo de descripción y botón para generar una publicación con IA" />
+                </figure>
+            </article>
+
+            <article class="ai-guide__slide" data-guide-slide hidden aria-label="Paso 4 de 5">
+                <div class="ai-guide__number">04 <span>/ 05</span></div>
+                <div class="ai-guide__copy">
+                    <span class="ai-guide__icon"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></span>
+                    <h2>Generá y revisá</h2>
+                    <p>Tocá <strong>“Generar publicación con IA”</strong>. Revisá y completá los datos que no se hayan cargado: precio, categoría, descripción o cualquier información que no hayas proporcionado anteriormente.</p>
+                </div>
+                <figure class="ai-guide__shot ai-guide__shot--tall">
+                    <img src="/images/guia-publicar-ia/paso-3-revisar.png" alt="Formulario con datos mínimos del anuncio para revisar" />
+                </figure>
+            </article>
+
+            <article class="ai-guide__slide" data-guide-slide hidden aria-label="Paso 5 de 5">
+                <div class="ai-guide__number">05 <span>/ 05</span></div>
+                <div class="ai-guide__copy">
+                    <span class="ai-guide__icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+                    <h2>Sumá ubicación y publicá</h2>
+                    <p>Si ingresaste una dirección clara, la ubicación se marcará automáticamente. Si no, podés señalar la zona en el mapa para aparecer en búsquedas por ubicación. Es opcional.</p>
+                </div>
+                <figure class="ai-guide__shot ai-guide__shot--tall">
+                    <img src="/images/guia-publicar-ia/paso-5-ubicacion.png" alt="Mapa para marcar la ubicación aproximada del anuncio" />
+                </figure>
+            </article>
+        </div>
+
+        <div class="ai-guide__controls">
+            <button class="ai-guide__arrow" type="button" data-guide-prev aria-label="Ver paso anterior"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+            <div class="ai-guide__dots" role="tablist" aria-label="Elegir paso">
+                @for (var step = 0; step < 5; step++)
+                {
+                    <button type="button" class="@(step == 0 ? "is-active" : string.Empty)" data-guide-dot="@step" role="tab" aria-selected="@(step == 0 ? "true" : "false")" aria-label="Ir al paso @(step + 1)"></button>
+                }
+            </div>
+            <button class="ai-guide__arrow" type="button" data-guide-next aria-label="Ver paso siguiente"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+    </section>
+
+    <footer class="ai-guide__footer">
+        <a class="ai-guide__cta" href="/Publications/Express"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Publicar con IA</a>
+        <a class="ai-guide__url" href="https://www.ventamap.com.ar">www.ventamap.com.ar</a>
+    </footer>
+</main>
+
+<style>
+    .ai-guide { --accent: #ff4f60; --ink: #1f2940; --muted: #66718a; max-width: 540px; margin: 1.25rem auto 3rem; padding: 1.5rem; color: var(--ink); background: linear-gradient(145deg, #fff7f4 0%, #fff 38%, #f2fbf8 100%); border: 1px solid #e5e8ef; border-radius: 30px; box-shadow: 0 20px 65px rgba(27, 37, 63, .12); overflow: hidden; }
+    .ai-guide__header { text-align: center; }
+    .ai-guide__brand { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink); font-size: 1.1rem; font-weight: 800; text-decoration: none; }
+    .ai-guide__brand img { width: 42px; height: 42px; object-fit: cover; object-position: center; border-radius: 14px; }
+    .ai-guide__eyebrow { display: block; margin-top: 1.3rem; color: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .ai-guide h1 { margin: .35rem 0 .65rem; font-family: Georgia, serif; font-size: clamp(2rem, 9vw, 2.8rem); line-height: .98; letter-spacing: -.06em; }
+    .ai-guide__header p { margin: 0 auto 1.5rem; max-width: 390px; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+    .ai-guide__viewport { min-height: 575px; border-radius: 24px; outline: none; }
+    .ai-guide__slide { min-height: 575px; display: flex; flex-direction: column; padding: 1.2rem; border: 1px solid #e5e8ef; border-radius: 24px; background: #fff; box-shadow: 0 10px 26px rgba(33, 44, 70, .07); animation: guideIn .28s ease both; }
+    .ai-guide__number { color: var(--accent); font-size: .75rem; font-weight: 800; letter-spacing: .1em; }
+    .ai-guide__number span { color: #a0a8b8; }
+    .ai-guide__copy { margin-top: .9rem; }
+    .ai-guide__icon { display: grid; width: 40px; height: 40px; place-items: center; margin-bottom: .65rem; color: #fff; background: linear-gradient(135deg, #ff7580, var(--accent)); border-radius: 13px; }
+    .ai-guide h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.03em; }
+    .ai-guide__copy p { margin: .45rem 0 1rem; color: var(--muted); font-size: .91rem; line-height: 1.45; }
+    .ai-guide__copy code { padding: .08rem .3rem; color: #c63045; background: #fff0f2; border-radius: 4px; }
+    .ai-guide__shot { margin: auto 0 0; overflow: hidden; border: 1px solid #e4e8ef; border-radius: 17px; background: #f7f8fa; box-shadow: 0 8px 22px rgba(25, 38, 61, .1); }
+    .ai-guide__shot img { display: block; width: 100%; height: auto; }
+    .ai-guide__shot--wide { max-height: 265px; }
+    .ai-guide__shot--wide img { height: 265px; object-fit: cover; object-position: top center; }
+    .ai-guide__shot--tall { max-height: 310px; }
+    .ai-guide__shot--tall img { height: 310px; object-fit: cover; object-position: top center; }
+    .ai-guide__controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem .3rem .25rem; }
+    .ai-guide__arrow { display: grid; width: 42px; height: 42px; place-items: center; color: var(--ink); background: #fff; border: 1px solid #e0e4ec; border-radius: 50%; cursor: pointer; }
+    .ai-guide__arrow:hover, .ai-guide__arrow:focus-visible { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .ai-guide__dots { display: flex; gap: .4rem; }
+    .ai-guide__dots button { width: 7px; height: 7px; padding: 0; background: #d8dde6; border: 0; border-radius: 99px; cursor: pointer; transition: .2s ease; }
+    .ai-guide__dots button.is-active { width: 24px; background: var(--accent); }
+    .ai-guide__footer { padding-top: .9rem; text-align: center; }
+    .ai-guide__cta { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 50px; color: #fff; background: linear-gradient(90deg, #ff4f60, #ff7462); border-radius: 15px; font-weight: 800; text-decoration: none; box-shadow: 0 9px 20px rgba(255, 79, 96, .25); }
+    .ai-guide__url { display: inline-block; margin-top: 1rem; color: #63708b; font-size: .82rem; font-weight: 700; text-decoration: none; }
+    @@keyframes guideIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    @@media (max-width: 560px) { .ai-guide { margin: 0; padding: 1rem; border-width: 0; border-radius: 0; box-shadow: none; } }
+</style>
+
+<script>
+    (() => {
+        const guide = document.querySelector('[data-ai-guide]');
+        if (!guide) return;
+        const slides = [...guide.querySelectorAll('[data-guide-slide]')];
+        const dots = [...guide.querySelectorAll('[data-guide-dot]')];
+        let current = 0;
+        let touchStart = null;
+        const show = index => {
+            current = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => { slide.hidden = i !== current; slide.classList.toggle('is-active', i === current); });
+            dots.forEach((dot, i) => { dot.classList.toggle('is-active', i === current); dot.setAttribute('aria-selected', String(i === current)); });
+        };
+        guide.querySelector('[data-guide-prev]').addEventListener('click', () => show(current - 1));
+        guide.querySelector('[data-guide-next]').addEventListener('click', () => show(current + 1));
+        dots.forEach((dot, index) => dot.addEventListener('click', () => show(index)));
+        const viewport = guide.querySelector('[data-guide-viewport]');
+        viewport.addEventListener('keydown', event => { if (event.key === 'ArrowLeft') show(current - 1); if (event.key === 'ArrowRight') show(current + 1); });
+        viewport.addEventListener('touchstart', event => { touchStart = event.changedTouches[0].screenX; }, { passive: true });
+        viewport.addEventListener('touchend', event => { if (touchStart === null) return; const delta = event.changedTouches[0].screenX - touchStart; if (Math.abs(delta) > 45) show(current + (delta < 0 ? 1 : -1)); touchStart = null; }, { passive: true });
+    })();
+</script>
