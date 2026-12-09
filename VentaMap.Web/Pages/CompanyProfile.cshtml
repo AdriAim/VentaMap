@@ -122,7 +122,7 @@ else
                 }
                 <div class="company-hero-copy">
                     <a class="company-hero-platform" href="/">
-                        <img src="~/images/logo5.png" alt="VentaMap" class="company-hero-platform-logo" />
+                        <img src="~/images/logo5-256.webp" alt="VentaMap" class="company-hero-platform-logo" />
                         <span class="brand-wordmark">VentaMap</span>
                     </a>
                     <h1 data-company-profile-name>@company.CompanyName</h1>
@@ -500,7 +500,7 @@ else
                 const mapAttribution = mapCanvas?.dataset.mapAttribution || "";
                 const fullscreenBrand = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
                 {
-                    logoUrl = string.IsNullOrWhiteSpace(company.CompanyLogoUrl) ? "/images/logo5.png" : company.CompanyLogoUrl,
+                    logoUrl = string.IsNullOrWhiteSpace(company.CompanyLogoUrl) ? "/images/logo5-256.webp" : company.CompanyLogoUrl,
                     name = string.IsNullOrWhiteSpace(company.CompanyLogoUrl) ? "VentaMap" : company.CompanyName,
                     returnUrl = "/Buscar?group=Inmuebles"
                 }));

@@ -40,8 +40,8 @@
     }).catch(() => { });
   }
   const MEDIA_PRELOAD_CONFIG = {
-    mobilePreloadAds: 10,
-    desktopPreloadRows: 2,
+    mobilePreloadAds: 3,
+    desktopPreloadRows: 1,
     galleryInitialItems: 2,
     maxConcurrentVideoPreloads: 3,
     galleryVideoWarmupSeconds: 2
@@ -9095,9 +9095,10 @@
     const extraActionHtml = options.extraActionHtml || "";
     const imageLoading = options.imageLoading === "eager" || isFirstCard ? "eager" : "lazy";
     const videoPreload = options.videoPreload || (isFirstCard ? "metadata" : "none");
-    const images = Array.isArray(item?.images) && item.images.length
+    const originalImages = Array.isArray(item?.images) && item.images.length
       ? item.images
       : ["/images/logo4.png"];
+    const images = originalImages.map(buildGalleryThumbnailUrl);
     const escapedImages = images.map(image => escapeAttribute(image || "/images/logo4.png"));
     const firstImage = escapedImages[0];
     const mediaCount = escapedImages.length + (videoUrl ? 1 : 0);
@@ -9137,6 +9138,12 @@
         ${cardContent}
       </article>
     `;
+  }
+
+  function buildGalleryThumbnailUrl(imageUrl) {
+    const source = String(imageUrl || "").trim();
+    if (!source || source.startsWith("/images/")) return source || "/images/logo4.png";
+    return `/api/content/gallery-thumbnail?source=${encodeURIComponent(source)}`;
   }
   window.__ventamapBuildGalleryCard = buildGalleryCard;
   window.__ventamapWireGalleryCards = wireGalleryCards;

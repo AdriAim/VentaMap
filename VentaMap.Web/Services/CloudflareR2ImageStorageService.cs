@@ -16,6 +16,10 @@ namespace VentaMap.Services;
 
 public sealed class CloudflareR2ImageStorageService
 {
+    private const int GalleryThumbnailWidth = 480;
+    private const int GalleryThumbnailHeight = 640;
+    private const int GalleryThumbnailQuality = 82;
+
     private static readonly HashSet<string> AllowedImageContentTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         "image/jpeg",
@@ -581,6 +585,45 @@ public sealed class CloudflareR2ImageStorageService
         }
     }
 
+    public async Task<string?> GetOrCreatePublicationGalleryThumbnailAsync(
+        string sourcePublicUrl,
+        CancellationToken cancellationToken = default)
+    {
+        var options = GetOptions();
+        ValidateConfiguration(options);
+        var sourceKey = TryExtractManagedObjectKey(sourcePublicUrl, options.PublicBaseUrl);
+        var publicationPrefix = $"{options.Prefix.Trim('/')}/";
+        if (string.IsNullOrWhiteSpace(sourceKey)
+            || !sourceKey.StartsWith(publicationPrefix, StringComparison.OrdinalIgnoreCase)
+            || !sourceKey.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var thumbnailKey = BuildGalleryThumbnailKey(sourceKey);
+        if (await ObjectExistsAsync(options.Bucket, thumbnailKey, cancellationToken))
+        {
+            return BuildPublicUrl(options.PublicBaseUrl, thumbnailKey);
+        }
+
+        using var source = await _client.Value.GetObjectAsync(new GetObjectRequest
+        {
+            BucketName = options.Bucket,
+            Key = sourceKey
+        }, cancellationToken);
+        using var image = await Image.LoadAsync(source.ResponseStream, cancellationToken);
+        image.Mutate(x => x.AutoOrient().Resize(new ResizeOptions
+        {
+            Mode = ResizeMode.Crop,
+            Position = AnchorPositionMode.Center,
+            Size = new Size(GalleryThumbnailWidth, GalleryThumbnailHeight),
+            Sampler = KnownResamplers.Lanczos3
+        }));
+
+        await UploadWebpAsync(image, options.Bucket, thumbnailKey, GalleryThumbnailQuality, cancellationToken);
+        return BuildPublicUrl(options.PublicBaseUrl, thumbnailKey);
+    }
+
     private async Task<string> ProcessAndUploadAsync(IFormFile file, R2Options options, CancellationToken cancellationToken)
     {
         await using var inputStream = file.OpenReadStream();
@@ -601,10 +644,7 @@ public sealed class CloudflareR2ImageStorageService
         var webpQuality = ResolveWebpQuality(file.Length, options);
 
         await using var output = new MemoryStream();
-        await image.SaveAsWebpAsync(output, new WebpEncoder
-        {
-            Quality = webpQuality
-        }, cancellationToken);
+        await image.SaveAsWebpAsync(output, new WebpEncoder { Quality = webpQuality }, cancellationToken);
 
         _logger.LogInformation(
             "Compressed publication image {FileName} from {OriginalBytes} bytes to {CompressedBytes} bytes using q={Quality} and {Width}x{Height}.",
@@ -617,20 +657,58 @@ public sealed class CloudflareR2ImageStorageService
 
         output.Position = 0;
         var key = BuildObjectKey(options, ".webp");
+        await UploadWebpAsync(output, options.Bucket, key, cancellationToken);
+        await UploadGalleryThumbnailAsync(image, options, key, cancellationToken);
+
+        return BuildPublicUrl(options.PublicBaseUrl, key);
+    }
+
+    private async Task UploadGalleryThumbnailAsync(Image source, R2Options options, string sourceKey, CancellationToken cancellationToken)
+    {
+        using var thumbnail = source.Clone(context => context.Resize(new ResizeOptions
+        {
+            Mode = ResizeMode.Crop,
+            Position = AnchorPositionMode.Center,
+            Size = new Size(GalleryThumbnailWidth, GalleryThumbnailHeight),
+            Sampler = KnownResamplers.Lanczos3
+        }));
+        await UploadWebpAsync(thumbnail, options.Bucket, BuildGalleryThumbnailKey(sourceKey), GalleryThumbnailQuality, cancellationToken);
+    }
+
+    private async Task UploadWebpAsync(Image image, string bucket, string key, int quality, CancellationToken cancellationToken)
+    {
+        await using var output = new MemoryStream();
+        await image.SaveAsWebpAsync(output, new WebpEncoder { Quality = quality }, cancellationToken);
+        output.Position = 0;
+        await UploadWebpAsync(output, bucket, key, cancellationToken);
+    }
+
+    private async Task UploadWebpAsync(Stream input, string bucket, string key, CancellationToken cancellationToken)
+    {
         var request = new PutObjectRequest
         {
-            BucketName = options.Bucket,
+            BucketName = bucket,
             Key = key,
-            InputStream = output,
+            InputStream = input,
             ContentType = "image/webp",
             DisablePayloadSigning = true,
             DisableDefaultChecksumValidation = true
         };
         request.Headers.CacheControl = "public, max-age=31536000, immutable";
-
         await _client.Value.PutObjectAsync(request, cancellationToken);
+    }
 
-        return BuildPublicUrl(options.PublicBaseUrl, key);
+    private async Task<bool> ObjectExistsAsync(string bucket, string key, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _client.Value.GetObjectMetadataAsync(new GetObjectMetadataRequest { BucketName = bucket, Key = key }, cancellationToken);
+            return true;
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound || ex.ErrorCode == "NoSuchKey")
+        {
+            return false;
+        }
     }
 
     private void ApplyWatermark(Image image, R2Options options)
@@ -730,6 +808,13 @@ public sealed class CloudflareR2ImageStorageService
     {
         // Edge Cache TTL is 1 year, so every replacement must get a brand-new URL.
         return $"{options.Prefix.Trim('/')}/{DateTime.UtcNow:yyyy/MM}/{Guid.NewGuid():N}{extension}";
+    }
+
+    private static string BuildGalleryThumbnailKey(string sourceKey)
+    {
+        return sourceKey.EndsWith(".webp", StringComparison.OrdinalIgnoreCase)
+            ? $"{sourceKey[..^5]}.gallery-480x640.webp"
+            : $"{sourceKey}.gallery-480x640.webp";
     }
 
     private static string BuildPublicUrl(string publicBaseUrl, string key)

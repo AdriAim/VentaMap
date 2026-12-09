@@ -1179,6 +1179,24 @@ public partial class ContentController(
         return Redirect(imageUrl);
     }
 
+    [HttpGet("gallery-thumbnail")]
+    public async Task<IActionResult> GalleryThumbnail([FromQuery] string? source, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(source))
+        {
+            return BadRequest();
+        }
+
+        var thumbnailUrl = await imageStorageService.GetOrCreatePublicationGalleryThumbnailAsync(source, cancellationToken);
+        if (string.IsNullOrWhiteSpace(thumbnailUrl))
+        {
+            return NotFound();
+        }
+
+        Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        return Redirect(thumbnailUrl);
+    }
+
     [HttpPost("create")]
     [IgnoreAntiforgeryToken]
     public async Task<IActionResult> CreatePost([FromBody] CreatePublicationApiRequest request)
