@@ -494,6 +494,9 @@ public partial class ContentController(
         var safeLimit = Math.Clamp(limit, 1, 60);
         var filters = BuildSearchFilters(priceFrom, priceTo, Request.Query);
         if (filters.PriceCurrency != null && (filters.PriceFrom.HasValue || filters.PriceTo.HasValue)) { filters.ExchangeRate = await exchangeRateService.GetRateAsync(); ViewData["ExchangeRateUnavailable"] = filters.ExchangeRate == null; }
+        var randomizeSelectedGroup = selectedGroup is not null
+            && mixSeed != 0
+            && IsGroupOnlySearch(query, filters, Request.Query);
         var items = selectedGroup is null
             ? await SearchMixedGalleryPageAsync(query, safeOffset, safeLimit + 1,
                 effectiveLocality?.Latitude, effectiveLocality?.Longitude, filters, includeDebug, mixSeed)
@@ -505,7 +508,8 @@ public partial class ContentController(
             effectiveLocality?.Latitude,
             effectiveLocality?.Longitude,
             filters,
-            includeDebug);
+            includeDebug,
+            randomizeSelectedGroup ? mixSeed : null);
         var insideCount = await publicationService.CountActivePublicationsAsync(selectedGroup, query,
             effectiveLocality?.Latitude, effectiveLocality?.Longitude, filters, includeDebug);
         var expandedStartIndex = -1;
@@ -538,7 +542,8 @@ public partial class ContentController(
                     effectiveLocality?.Latitude,
                     effectiveLocality?.Longitude,
                     expandedFilters,
-                    includeDebug);
+                    includeDebug,
+                    randomizeSelectedGroup ? mixSeed : null);
                 expandedStartIndex = payloadItems.Count;
                 payloadItems.AddRange(outside.Take(remaining));
                 hasMore = outside.Count > remaining;
@@ -1941,6 +1946,22 @@ public partial class ContentController(
             && filters.South is null
             && filters.East is null
             && filters.West is null;
+    }
+
+    private static bool IsGroupOnlySearch(string? query, PublicationSearchFilters filters, IQueryCollection requestQuery)
+    {
+        return string.IsNullOrWhiteSpace(query)
+            && string.IsNullOrWhiteSpace(filters.Operation)
+            && filters.CategoryId is null
+            && filters.PriceFrom is null
+            && filters.PriceTo is null
+            && filters.FieldFilters.Count == 0
+            && filters.North is null
+            && filters.South is null
+            && filters.East is null
+            && filters.West is null
+            // The default radius is implicit. A manually chosen radius is a real filter.
+            && !requestQuery.ContainsKey("radioKm");
     }
 
     private static PublicationSearchFilters CloneFiltersWithRadius(PublicationSearchFilters filters, int radiusKm)

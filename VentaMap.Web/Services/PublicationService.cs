@@ -91,8 +91,8 @@ public class PublicationService(
     public Task<List<Publication>> SearchActivePublicationsPageAsync(PublicationGroup? group, string? query, int skip, int take, double? referenceLatitude, double? referenceLongitude, bool includeDebug = false)
         => SearchActivePublicationsPageAsync(group, query, skip, take, referenceLatitude, referenceLongitude, null, includeDebug);
 
-    public Task<List<Publication>> SearchActivePublicationsPageAsync(PublicationGroup? group, string? query, int skip, int take, double? referenceLatitude, double? referenceLongitude, PublicationSearchFilters? filters, bool includeDebug = false)
-        => BuildOrderedActiveSearchQuery(group, query, referenceLatitude, referenceLongitude, filters, includeDebug)
+    public Task<List<Publication>> SearchActivePublicationsPageAsync(PublicationGroup? group, string? query, int skip, int take, double? referenceLatitude, double? referenceLongitude, PublicationSearchFilters? filters, bool includeDebug = false, int? randomSeed = null)
+        => BuildOrderedActiveSearchQuery(group, query, referenceLatitude, referenceLongitude, filters, includeDebug, randomSeed)
             .Skip(Math.Max(0, skip))
             .Take(Math.Max(1, take))
             .ToListAsync();
@@ -826,17 +826,28 @@ public class PublicationService(
         double? referenceLatitude,
         double? referenceLongitude,
         PublicationSearchFilters? filters = null,
-        bool includeDebug = false)
+        bool includeDebug = false,
+        int? randomSeed = null)
     {
         var items = BuildActiveSearchQuery(group, query, filters, includeDebug);
         if (referenceLatitude is null || referenceLongitude is null)
         {
-            return items;
+            return randomSeed is int seed
+                ? items.OrderBy(x => x.Id ^ seed)
+                : items;
         }
 
         var latitude = referenceLatitude.Value;
         var longitude = referenceLongitude.Value;
         items = ApplyRadiusFilter(items, latitude, longitude, filters);
+
+        if (randomSeed is int locationRandomSeed)
+        {
+            // The seed comes from the gallery session. XOR gives each seed a
+            // different, repeatable permutation, so pagination cannot repeat
+            // cards while the visitor keeps browsing.
+            return items.OrderBy(x => x.Id ^ locationRandomSeed);
+        }
 
         var longitudeScale = Math.Max(Math.Abs(Math.Cos(latitude * Math.PI / 180d)), 0.01d);
         return items
