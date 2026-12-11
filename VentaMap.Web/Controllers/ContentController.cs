@@ -220,7 +220,7 @@ public partial class ContentController(
             MapGeocodingSearchUrlTemplate = configuration["Map:GeocodingSearchUrlTemplate"] ?? string.Empty,
             MapReverseGeocodingUrlTemplate = configuration["Map:ReverseGeocodingUrlTemplate"] ?? string.Empty,
             FlashMessage = flash,
-            GalleryApiEndpoint = BuildGalleryApiEndpoint(selectedGroupName, query, filters, includeDebug),
+            GalleryApiEndpoint = BuildGalleryApiEndpoint(selectedGroupName, query, filters, includeDebug, IsGroupOnlySearch(query, filters, Request.Query)),
             MapMarkersApiEndpoint = BuildMapMarkersApiEndpoint(selectedGroupName, query, filters, includeDebug),
             MarkersJson = JsonSerializer.Serialize(publications
                 .Where(x => x.Latitude.HasValue && x.Longitude.HasValue && !x.HideFromMap)
@@ -434,7 +434,7 @@ public partial class ContentController(
             MapGeocodingSearchUrlTemplate = configuration["Map:GeocodingSearchUrlTemplate"] ?? string.Empty,
             MapReverseGeocodingUrlTemplate = configuration["Map:ReverseGeocodingUrlTemplate"] ?? string.Empty,
             FlashMessage = flash,
-            GalleryApiEndpoint = BuildGalleryApiEndpoint(selectedGroupName, query, filters, includeDebug),
+            GalleryApiEndpoint = BuildGalleryApiEndpoint(selectedGroupName, query, filters, includeDebug, IsGroupOnlySearch(query, filters, Request.Query)),
             MapMarkersApiEndpoint = BuildMapMarkersApiEndpoint(selectedGroupName, query, filters, includeDebug),
             MarkersJson = JsonSerializer.Serialize(publications
                 .Where(x => x.Latitude.HasValue && x.Longitude.HasValue && !x.HideFromMap)
@@ -496,7 +496,7 @@ public partial class ContentController(
         if (filters.PriceCurrency != null && (filters.PriceFrom.HasValue || filters.PriceTo.HasValue)) { filters.ExchangeRate = await exchangeRateService.GetRateAsync(); ViewData["ExchangeRateUnavailable"] = filters.ExchangeRate == null; }
         var randomizeSelectedGroup = selectedGroup is not null
             && mixSeed != 0
-            && IsGroupOnlySearch(query, filters, Request.Query);
+            && Request.Query["random"] == "1";
         var items = selectedGroup is null
             ? await SearchMixedGalleryPageAsync(query, safeOffset, safeLimit + 1,
                 effectiveLocality?.Latitude, effectiveLocality?.Longitude, filters, includeDebug, mixSeed)
@@ -2002,7 +2002,7 @@ public partial class ContentController(
         return Math.Ceiling(effectiveMax / 10000m) * 10000m;
     }
 
-    private static string BuildGalleryApiEndpoint(string group, string? query, PublicationSearchFilters filters, bool includeDebug)
+    private static string BuildGalleryApiEndpoint(string group, string? query, PublicationSearchFilters filters, bool includeDebug, bool randomize)
     {
         var parts = new List<string>
         {
@@ -2011,6 +2011,10 @@ public partial class ContentController(
         };
 
         AddFilterQueryParts(parts, filters);
+        if (randomize)
+        {
+            parts.Add("random=1");
+        }
         if (includeDebug)
         {
             parts.Add("debug=1");
