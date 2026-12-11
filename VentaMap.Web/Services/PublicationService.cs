@@ -833,7 +833,7 @@ public class PublicationService(
         if (referenceLatitude is null || referenceLongitude is null)
         {
             return randomSeed is int seed
-                ? items.OrderBy(x => x.Id ^ seed)
+                ? items.OrderBy(x => (((long)x.Id * 1_103_515_245L) + seed) % 2_147_483_647L)
                 : items;
         }
 
@@ -843,10 +843,9 @@ public class PublicationService(
 
         if (randomSeed is int locationRandomSeed)
         {
-            // The seed comes from the gallery session. XOR gives each seed a
-            // different, repeatable permutation, so pagination cannot repeat
-            // cards while the visitor keeps browsing.
-            return items.OrderBy(x => x.Id ^ locationRandomSeed);
+            // The seed comes from the gallery session. The modular permutation
+            // is translated by MySQL and stays stable while more cards load.
+            return items.OrderBy(x => (((long)x.Id * 1_103_515_245L) + locationRandomSeed) % 2_147_483_647L);
         }
 
         var longitudeScale = Math.Max(Math.Abs(Math.Cos(latitude * Math.PI / 180d)), 0.01d);
