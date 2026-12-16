@@ -8751,18 +8751,7 @@ textarea.input-validation-error,
 }
 
 @media (min-width: 781px) {
-  .map-mobile-fullscreen-action {
-    display: flex;
-    grid-column: 1;
-    grid-row: 2;
-    align-self: end;
-    justify-self: end;
-    justify-content: flex-end;
-    z-index: 2;
-    padding: 1rem;
-    pointer-events: none;
-  }
-  .map-mobile-fullscreen-action .map-fullscreen-trigger { pointer-events: auto; }
+  .map-mobile-fullscreen-action { display: flex; justify-content: flex-end; }
   .map-fullscreen-search { max-width: 30rem; }
 }
 
