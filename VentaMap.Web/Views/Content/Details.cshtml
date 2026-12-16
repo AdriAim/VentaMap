@@ -76,6 +76,11 @@ else
     var formattedPrice = $"{publication.Currency} {publication.Price.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))}";
     var detailShareUrl = $"{Context.Request.PathBase}/anuncio/{publication.Id}{debugSuffix}";
     var detailShareImage = publication.ImageList.FirstOrDefault();
+    var technicalFields = publication.FieldValues
+        .Where(x => !string.Equals(x.CategoryField?.InternalName, "operacion", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(x => x.CategoryField.SortOrder)
+        .ThenBy(x => x.CategoryField.Label)
+        .ToList();
 
     <section class="detail-hero">
         <div>
@@ -492,31 +497,51 @@ else
                 </div>
             }
         </article>
-        <article class="detail-panel">
-            <h2>Ficha técnica</h2>
-            <div class="spec-list">
-                @if (publication.FieldValues.Any(x => !string.Equals(x.CategoryField?.InternalName, "operacion", StringComparison.OrdinalIgnoreCase)))
-                {
-                    @foreach (var fieldValue in publication.FieldValues
-                        .Where(x => !string.Equals(x.CategoryField?.InternalName, "operacion", StringComparison.OrdinalIgnoreCase))
-                        .OrderBy(x => x.CategoryField.SortOrder)
-                        .ThenBy(x => x.CategoryField.Label))
+        @if (technicalFields.Count > 0)
+        {
+            <article class="detail-panel">
+                <h2>Ficha técnica</h2>
+                <div class="spec-list">
+                    @foreach (var fieldValue in technicalFields)
                     {
                         <div class="spec-item spec-card">
                             <span class="spec-item-label">@fieldValue.CategoryField.Label</span>
                             <strong class="spec-item-value">@FormatFieldValue(fieldValue)@RenderUnit(fieldValue.CategoryField.Unit)</strong>
                         </div>
                     }
-                }
-                else
-                {
-                    <div class="empty-state compact-empty">
-                        <h3>No hay datos técnicos disponibles</h3>
-                    </div>
-                }
-            </div>
-        </article>
+                </div>
+            </article>
+        }
     </section>
+
+    <script>
+        // Mantiene el contenido en el orden de lectura del anuncio: descripción,
+        // ficha, mapa, contacto y por último las fotos.
+        (() => {
+            const hero = document.querySelector('.detail-hero');
+            const description = document.querySelector('.detail-stack > .detail-panel:not(.detail-contact-panel)');
+            const contact = document.querySelector('.detail-contact-panel');
+            const map = document.querySelector('.detail-grid.two > .detail-panel:first-child');
+            const technical = document.querySelector('.detail-grid.two > .detail-panel:nth-child(2)');
+            const gallery = document.querySelector('.detail-gallery-grid');
+            const descriptionStack = description?.parentElement;
+            const locationAndTechnicalGrid = map?.parentElement;
+
+            if (!hero || !description || !map || !contact || !gallery) return;
+
+            const orderedBlocks = [description, technical, map, contact, gallery].filter(Boolean);
+            let insertionPoint = hero;
+            orderedBlocks.forEach(block => {
+                insertionPoint.after(block);
+                insertionPoint = block;
+            });
+
+            // Los contenedores originales ya no tienen hijos visibles; quitarlos
+            // evita que dejen un hueco entre los bloques reordenados.
+            descriptionStack?.remove();
+            locationAndTechnicalGrid?.remove();
+        })();
+    </script>
 }
 
 @functions {
