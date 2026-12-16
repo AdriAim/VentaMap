@@ -3485,8 +3485,10 @@
     const applyLayout = gallery => {
       const styles = window.getComputedStyle(gallery);
       const gap = Number.parseFloat(styles.columnGap || styles.gap || "16") || 16;
-      const minCardWidth = 180;
       const availableWidth = gallery.clientWidth || gallery.parentElement?.clientWidth || window.innerWidth;
+      const minCardWidth = window.matchMedia("(max-width: 780px)").matches
+        ? availableWidth
+        : 180;
       const columnCount = Math.max(1, Math.floor((availableWidth + gap) / (minCardWidth + gap)));
       gallery.style.gridTemplateColumns = `repeat(${columnCount}, minmax(0, 1fr))`;
     };

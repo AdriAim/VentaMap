@@ -8528,6 +8528,10 @@ textarea.input-validation-error,
     grid-template-columns: 1fr;
   }
 
+  .detail-gallery {
+    grid-template-columns: 1fr !important;
+  }
+
   .hero-shell,
   .form-shell,
   .explore-launcher {
