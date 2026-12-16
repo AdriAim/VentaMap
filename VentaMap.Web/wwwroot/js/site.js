@@ -888,7 +888,6 @@
       });
 
       host.innerHTML = await response.text();
-      wireDetailGalleryLayout();
       applyInitialViewportMapHeight(host);
       wirePhoneMasks(host);
       wireHeaderGroupPreferences(host);
@@ -3457,28 +3456,6 @@
   }
 
   function wireDetailGalleryLayout() {
-    document.querySelectorAll(".detail-hero").forEach(hero => {
-      const scope = hero.closest("#api-page, #publicationPreviewBody") || document;
-      const description = scope.querySelector(".detail-stack > .detail-panel:not(.detail-contact-panel)");
-      const contact = scope.querySelector(".detail-contact-panel");
-      const map = scope.querySelector(".detail-grid.two > .detail-panel:first-child");
-      const technical = scope.querySelector(".detail-grid.two > .detail-panel:nth-child(2)");
-      const gallery = scope.querySelector(".detail-gallery-grid");
-
-      if (!description || !contact || !map || !gallery || hero.dataset.blocksReordered === "true") return;
-
-      const descriptionStack = description.parentElement;
-      const locationAndTechnicalGrid = map.parentElement;
-      let insertionPoint = hero;
-      [description, technical, map, contact, gallery].filter(Boolean).forEach(block => {
-        insertionPoint.after(block);
-        insertionPoint = block;
-      });
-      descriptionStack?.remove();
-      locationAndTechnicalGrid?.remove();
-      hero.dataset.blocksReordered = "true";
-    });
-
     const galleries = Array.from(document.querySelectorAll(".detail-gallery"));
     if (!galleries.length) return;
 
