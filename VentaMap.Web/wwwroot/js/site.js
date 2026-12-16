@@ -4121,12 +4121,7 @@
         try { localStorage.setItem(tipKey, "1"); } catch { }
       }
     }
-    const homeFilters = layout.querySelector("[data-home-map-filters]");
-    const sourceForm = homeFilters || document.querySelector("[data-browse-search-form], #search-panel form[data-group-aware-search-form='true']");
-    if (homeFilters) {
-      wirePriceRangeFilter(homeFilters.querySelector("[data-price-range-filter]"));
-      homeFilters.dispatchEvent(new Event("price-range-refresh"));
-    }
+    const sourceForm = document.querySelector("[data-browse-search-form], #search-panel form[data-group-aware-search-form='true']");
     const sourceQuery = sourceForm?.querySelector('input[name="query"]');
     const sourceGroup = sourceForm?.querySelector('select[name="group"]');
     const sourceOperation = sourceForm?.querySelector('select[name="operation"]');

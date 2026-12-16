@@ -40,22 +40,6 @@
     </div>
 
     <section class="home-map-preview home-map-layout" data-map-layout aria-label="Mapa de inmuebles">
-        <form hidden data-home-map-filters>
-            <input name="query" placeholder="Ej. departamento, casa con patio, lote" />
-            <select name="group"><option>Inmuebles</option></select>
-            <select name="operation" aria-label="Operación"><option value="">Operación: todas</option><option>Venta</option><option>Alquiler</option><option>Temporario</option></select>
-            <div class="price-range-filter price-filter-compact" data-price-range-filter data-price-range-endpoint="/api/content/price-range">
-                <div class="price-filter-row"><span>Precio</span>
-                    <input type="number" min="0" step="any" name="priceFrom" placeholder="Desde" aria-label="Precio desde" data-price-from-value />
-                    <input type="number" min="0" step="any" name="priceTo" placeholder="Hasta" aria-label="Precio hasta" data-price-to-value />
-                    <select name="priceCurrency" aria-label="Moneda"><option>USD</option><option>ARS</option></select>
-                </div>
-                <div class="price-range-slider"><div class="price-range-line"></div><div class="price-range-fill" data-price-range-fill></div>
-                    <input type="range" step="any" aria-label="Deslizar precio desde" data-price-from-range />
-                    <input type="range" step="any" aria-label="Deslizar precio hasta" data-price-to-range />
-                </div>
-            </div>
-        </form>
         <div class="home-map-nearby-title">
             <strong>Inmuebles cerca de</strong>
             @if (!string.IsNullOrWhiteSpace(Model.UserLocalityLabel))

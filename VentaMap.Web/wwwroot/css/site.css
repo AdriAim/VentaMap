@@ -8744,13 +8744,6 @@ textarea.input-validation-error,
     margin-top: -0.15rem;
   }
 
-}
-
-@media (min-width: 781px) {
-  .map-mobile-fullscreen-action { display: flex; justify-content: flex-end; }
-  .map-fullscreen-search { max-width: 30rem; }
-}
-
   .map-fullscreen-search:not([hidden]) {
     position: fixed;
     top: max(0.7rem, env(safe-area-inset-top));
@@ -8825,7 +8818,6 @@ textarea.input-validation-error,
     grid-column: 1 / -1;
   }
 
-@media (max-width: 780px) {
   .map-view-row {
     grid-template-columns: 1fr;
   }
