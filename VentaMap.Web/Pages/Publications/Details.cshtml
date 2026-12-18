@@ -7,7 +7,7 @@
 @{
     var detailsEndpoint = $"/api/content/details/{Model.Id}";
     var detailsParameters = new List<string>();
-    if (Request.Path.Value?.EndsWith("/v", StringComparison.OrdinalIgnoreCase) == true)
+    if (Request.Path.Value?.EndsWith("/s", StringComparison.OrdinalIgnoreCase) == true)
     {
         detailsParameters.Add("vista=privada");
     }

@@ -125,7 +125,6 @@ public class FavoriteService(VentaMapDbContext db)
             .AsNoTracking()
             .Where(x => x.FavoriteListId == listId
                 && x.Publication.IsActive
-                && x.Publication.Status != PublicationStatus.Sold
                 && (includeDebug || x.Publication.UserId == null || x.Publication.User == null || !x.Publication.User.IsDebugUser))
             .OrderByDescending(x => x.CreatedAtUtc)
             .Include(x => x.Publication)

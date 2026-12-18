@@ -16,9 +16,10 @@ public class DetailsModel(VentaMapDbContext db) : PageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        if (Request.Path.Value?.EndsWith("/sin-contacto", StringComparison.OrdinalIgnoreCase) == true)
+        if (Request.Path.Value?.EndsWith("/sin-contacto", StringComparison.OrdinalIgnoreCase) == true
+            || Request.Path.Value?.EndsWith("/v", StringComparison.OrdinalIgnoreCase) == true)
         {
-            return RedirectPermanent($"/anuncio/{Id}/v");
+            return RedirectPermanent($"/anuncio/{Id}/s");
         }
 
         var now = DateTime.UtcNow;
