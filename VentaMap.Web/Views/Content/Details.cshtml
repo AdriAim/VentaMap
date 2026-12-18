@@ -18,7 +18,8 @@ else
     var hideContactDetails = string.Equals(Context?.Request.Query["vista"], "privada", StringComparison.OrdinalIgnoreCase)
         || Context?.Request.Path.Value?.EndsWith("/s", StringComparison.OrdinalIgnoreCase) == true
         || string.Equals(Context?.Request.Query["sinContacto"], "1", StringComparison.Ordinal);
-    var hideReportActions = string.Equals(Context?.Request.Query["ownerView"], "1", StringComparison.Ordinal);
+    var hideReportActions = hideContactDetails
+        || string.Equals(Context?.Request.Query["ownerView"], "1", StringComparison.Ordinal);
     var canStartChat = Model.IsAuthenticated
         && Model.CurrentUserId.HasValue
         && publication.UserId.HasValue
