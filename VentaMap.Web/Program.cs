@@ -48,6 +48,7 @@ builder.Services.AddRazorPages(options =>
     // URL pública y legible para compartir anuncios. La ruta histórica sigue
     // disponible para no invalidar enlaces ya enviados.
     options.Conventions.AddPageRoute("/Publications/Details", "/anuncio/{id:int}");
+    options.Conventions.AddPageRoute("/Publications/Details", "/anuncio/{id:int}/sin-contacto");
 });
 builder.Services.AddControllersWithViews();
 builder.Services.AddMcpServer()

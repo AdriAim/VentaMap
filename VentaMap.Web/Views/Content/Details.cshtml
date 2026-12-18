@@ -15,8 +15,8 @@ else
     var displayTitle = publication.Title.Split(" - oportunidad", StringSplitOptions.TrimEntries)[0];
     var detailHeadline = string.IsNullOrWhiteSpace(publication.ShortDescription) ? displayTitle : publication.ShortDescription;
     var owner = publication.User;
-    var hideContactDetails = owner?.IsCompany == true
-        && string.Equals(Context?.Request.Query["sinContacto"], "1", StringComparison.Ordinal);
+    var hideContactDetails = Context?.Request.Path.Value?.EndsWith("/sin-contacto", StringComparison.OrdinalIgnoreCase) == true
+        || string.Equals(Context?.Request.Query["sinContacto"], "1", StringComparison.Ordinal);
     var hideReportActions = string.Equals(Context?.Request.Query["ownerView"], "1", StringComparison.Ordinal);
     var canStartChat = Model.IsAuthenticated
         && Model.CurrentUserId.HasValue
@@ -76,7 +76,7 @@ else
         _ => string.Empty
     };
     var formattedPrice = $"{publication.Currency} {publication.Price.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))}";
-    var detailShareUrl = $"{Context.Request.PathBase}/anuncio/{publication.Id}{(hideContactDetails ? "?sinContacto=1" : debugSuffix)}";
+    var detailShareUrl = $"{Context.Request.PathBase}/anuncio/{publication.Id}{(hideContactDetails ? "/sin-contacto" : debugSuffix)}";
     var detailShareImage = publication.ImageList.FirstOrDefault();
 
     <section class="detail-hero">
@@ -217,6 +217,7 @@ else
         </section>
     </div>
 
+    <div class="detail-content-flow">
     <section class="detail-grid detail-gallery-grid">
         <div class="detail-gallery">
             @{
@@ -288,13 +289,13 @@ else
     </div>
 
     <section class="detail-stack">
-        <article class="detail-panel">
+        <article class="detail-panel detail-description-panel">
             <h2>Descripción</h2>
             <p>@publication.LongDescription</p>
         </article>
         @if (!hideContactDetails)
         {
-        <article class="detail-panel detail-contact-panel">
+        <article class="detail-panel detail-contact-panel detail-contact-flow-panel">
             <h2>Contacto</h2>
             @if (owner?.IsCompany == true && !string.IsNullOrWhiteSpace(owner.CompanySlug))
             {
@@ -447,7 +448,7 @@ else
     </section>
 
     <section class="detail-grid two">
-        <article class="detail-panel">
+        <article class="detail-panel detail-map-flow-panel">
             <div class="section-heading">
                 <span class="eyebrow">Ubicación</span>
                 <h2>Dónde queda</h2>
@@ -497,7 +498,7 @@ else
                 </div>
             }
         </article>
-        <article class="detail-panel">
+        <article class="detail-panel detail-specs-flow-panel">
             <h2>Ficha técnica</h2>
             <div class="spec-list">
                 @if (publication.FieldValues.Any(x => !string.Equals(x.CategoryField?.InternalName, "operacion", StringComparison.OrdinalIgnoreCase)))
@@ -522,6 +523,7 @@ else
             </div>
         </article>
     </section>
+    </div>
 }
 
 @functions {

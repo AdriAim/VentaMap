@@ -3733,6 +3733,16 @@ textarea:focus {
 .map-canvas .maplibregl-marker { z-index: 2 !important; }
 .map-canvas .maplibregl-popup { z-index: 3; }
 
+/* Orden de lectura del detalle: descripción, ficha, mapa, contacto y fotos. */
+.detail-content-flow { display: grid; gap: 1.2rem; grid-template-areas: "description" "specs" "map" "contact" "gallery"; }
+.detail-content-flow > .detail-stack,
+.detail-content-flow > .detail-grid.two { display: contents; }
+.detail-description-panel { grid-area: description; }
+.detail-specs-flow-panel { grid-area: specs; }
+.detail-map-flow-panel { grid-area: map; }
+.detail-contact-flow-panel { grid-area: contact; }
+.detail-gallery-grid { grid-area: gallery; margin: 0; }
+
 @media (min-width: 769px) {
   .map-layout .map-canvas-shell > .map-mobile-fullscreen-action:not(.is-map-fullscreen-control) {
     bottom: calc(1rem + 8mm);
