@@ -15,7 +15,8 @@ else
     var displayTitle = publication.Title.Split(" - oportunidad", StringSplitOptions.TrimEntries)[0];
     var detailHeadline = string.IsNullOrWhiteSpace(publication.ShortDescription) ? displayTitle : publication.ShortDescription;
     var owner = publication.User;
-    var hideContactDetails = Context?.Request.Path.Value?.EndsWith("/sin-contacto", StringComparison.OrdinalIgnoreCase) == true
+    var hideContactDetails = string.Equals(Context?.Request.Query["vista"], "privada", StringComparison.OrdinalIgnoreCase)
+        || Context?.Request.Path.Value?.EndsWith("/v", StringComparison.OrdinalIgnoreCase) == true
         || string.Equals(Context?.Request.Query["sinContacto"], "1", StringComparison.Ordinal);
     var hideReportActions = string.Equals(Context?.Request.Query["ownerView"], "1", StringComparison.Ordinal);
     var canStartChat = Model.IsAuthenticated
@@ -76,7 +77,7 @@ else
         _ => string.Empty
     };
     var formattedPrice = $"{publication.Currency} {publication.Price.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))}";
-    var detailShareUrl = $"{Context.Request.PathBase}/anuncio/{publication.Id}{(hideContactDetails ? "/sin-contacto" : debugSuffix)}";
+    var detailShareUrl = $"{Context.Request.PathBase}/anuncio/{publication.Id}{(hideContactDetails ? "/v" : debugSuffix)}";
     var detailShareImage = publication.ImageList.FirstOrDefault();
 
     <section class="detail-hero">

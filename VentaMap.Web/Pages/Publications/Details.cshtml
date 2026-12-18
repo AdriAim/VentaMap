@@ -6,10 +6,13 @@
 
 @{
     var detailsEndpoint = $"/api/content/details/{Model.Id}";
-    if (string.Equals(Request.Query["debug"], "1", StringComparison.Ordinal))
+    var detailsParameters = new List<string>();
+    if (Request.Path.Value?.EndsWith("/v", StringComparison.OrdinalIgnoreCase) == true)
     {
-        detailsEndpoint += "?debug=1";
+        detailsParameters.Add("vista=privada");
     }
+    if (string.Equals(Request.Query["debug"], "1", StringComparison.Ordinal)) detailsParameters.Add("debug=1");
+    if (detailsParameters.Count > 0) detailsEndpoint += $"?{string.Join("&", detailsParameters)}";
 }
 
 <div id="api-page" data-page-kind="details" data-api-endpoint="@detailsEndpoint"></div>

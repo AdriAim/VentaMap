@@ -16,6 +16,11 @@ public class DetailsModel(VentaMapDbContext db) : PageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
+        if (Request.Path.Value?.EndsWith("/sin-contacto", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            return RedirectPermanent($"/anuncio/{Id}/v");
+        }
+
         var now = DateTime.UtcNow;
         Publication = await db.Publications
             .AsNoTracking()
