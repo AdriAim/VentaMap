@@ -15,6 +15,8 @@ else
     var displayTitle = publication.Title.Split(" - oportunidad", StringSplitOptions.TrimEntries)[0];
     var detailHeadline = string.IsNullOrWhiteSpace(publication.ShortDescription) ? displayTitle : publication.ShortDescription;
     var owner = publication.User;
+    var hideContactDetails = owner?.IsCompany == true
+        && string.Equals(Context?.Request.Query["sinContacto"], "1", StringComparison.Ordinal);
     var hideReportActions = string.Equals(Context?.Request.Query["ownerView"], "1", StringComparison.Ordinal);
     var canStartChat = Model.IsAuthenticated
         && Model.CurrentUserId.HasValue
@@ -74,7 +76,7 @@ else
         _ => string.Empty
     };
     var formattedPrice = $"{publication.Currency} {publication.Price.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-AR"))}";
-    var detailShareUrl = $"{Context.Request.PathBase}/anuncio/{publication.Id}{debugSuffix}";
+    var detailShareUrl = $"{Context.Request.PathBase}/anuncio/{publication.Id}{(hideContactDetails ? "?sinContacto=1" : debugSuffix)}";
     var detailShareImage = publication.ImageList.FirstOrDefault();
 
     <section class="detail-hero">
@@ -290,6 +292,8 @@ else
             <h2>Descripción</h2>
             <p>@publication.LongDescription</p>
         </article>
+        @if (!hideContactDetails)
+        {
         <article class="detail-panel detail-contact-panel">
             <h2>Contacto</h2>
             @if (owner?.IsCompany == true && !string.IsNullOrWhiteSpace(owner.CompanySlug))
@@ -439,6 +443,7 @@ else
                 </div>
             }
         </article>
+        }
     </section>
 
     <section class="detail-grid two">

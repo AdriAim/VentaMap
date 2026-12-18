@@ -3611,14 +3611,14 @@
       offset: 18,
       className: "map-hover-popup"
     });
-    const selectionPopup = useMarkerPopup
-      ? new sdk.Popup({
-          closeButton: true,
-          closeOnClick: true,
-          offset: 18,
-          className: "map-selection-popup"
-        })
-      : null;
+    const selectionPopup = new sdk.Popup({
+      closeButton: true,
+      closeOnClick: true,
+      offset: 18,
+      className: "map-selection-popup"
+    });
+    selectionPopup.on?.("open", () => mapElement.dispatchEvent(new CustomEvent("ventamap:map-popup-open")));
+    selectionPopup.on?.("close", () => mapElement.dispatchEvent(new CustomEvent("ventamap:map-popup-close")));
     const mobileMarkerCard = document.createElement("div");
     mobileMarkerCard.className = "map-mobile-marker-card";
     mobileMarkerCard.hidden = true;
@@ -3726,7 +3726,11 @@
         return;
       }
 
-      if (selectionPopup) {
+      // En la búsqueda normal el anuncio se muestra en el panel lateral. Al
+      // expandir el mapa ese panel deja de estar visible, así que reutilizamos
+      // el popup completo que ya usa la portada.
+      const showPopup = useMarkerPopup || mapElement.classList.contains("is-map-fullscreen");
+      if (showPopup) {
         hoverPopup.remove();
         selectionPopup
           .setLngLat([marker.lng, marker.lat])
@@ -3807,7 +3811,7 @@
           handleMarkerSelection(marker);
         });
         markerElement.addEventListener("mouseenter", () => {
-          if (isMobileMapInteractionContext()) return;
+          if (!window.matchMedia?.("(hover: hover)")?.matches) return;
           hoverPopup
             .setLngLat([marker.lng, marker.lat])
             .setHTML(buildMapMarkerHoverCard(marker))
@@ -4082,7 +4086,7 @@
 
     mapElement._mapInstance = instance;
     mapElement.dataset.mapInitialized = "true";
-    if (isBrowseMap) {
+    if (mapElement.closest("[data-map-layout]")?.querySelector("[data-map-mobile-fullscreen-action]")) {
       wireBrowseMapFullscreen(mapElement, filterFullscreenMapMarkers);
     }
     return instance;
@@ -4121,11 +4125,13 @@
         try { localStorage.setItem(tipKey, "1"); } catch { }
       }
     }
-    const sourceForm = document.querySelector("[data-browse-search-form], #search-panel form[data-group-aware-search-form='true']");
+    const isHomeMap = mapElement.closest(".home-map-layout") != null;
+    const homeSearchForm = mapElement.closest(".home-discovery")?.querySelector(".home-minimal-search");
+    const sourceForm = document.querySelector("[data-browse-search-form], #search-panel form[data-group-aware-search-form='true']") || homeSearchForm;
     const sourceQuery = sourceForm?.querySelector('input[name="query"]');
-    const sourceGroup = sourceForm?.querySelector('select[name="group"]');
+    const sourceGroup = sourceForm?.querySelector('[name="group"]');
     const sourceOperation = sourceForm?.querySelector('select[name="operation"]');
-    const isPropertySearch = String(sourceGroup?.value || "").trim().toLowerCase() === "inmuebles";
+    const isPropertySearch = isHomeMap || String(sourceGroup?.value || "").trim().toLowerCase() === "inmuebles";
     let fullscreenSearch = null;
     const sourcePrice = sourceForm?.querySelector("[data-price-range-filter]");
     const priceHome = sourcePrice?.parentElement;
@@ -4145,14 +4151,45 @@
         </label>
       `;
 
-      if (isPropertySearch && sourceOperation) {
-        const operation = sourceOperation.cloneNode(true);
-        operation.classList.add("map-fullscreen-operation");
-        operation.removeAttribute("data-group-operation-select");
-        fullscreenSearch.querySelector(".map-fullscreen-query")?.insertAdjacentElement("afterend", operation);
+      if (isPropertySearch) {
+        if (sourceOperation) {
+          const operation = sourceOperation.cloneNode(true);
+          operation.classList.add("map-fullscreen-operation");
+          operation.removeAttribute("data-group-operation-select");
+          fullscreenSearch.querySelector(".map-fullscreen-query")?.insertAdjacentElement("afterend", operation);
+        } else if (isHomeMap) {
+          fullscreenSearch.querySelector(".map-fullscreen-query")?.insertAdjacentHTML("afterend", `
+            <select class="map-fullscreen-operation" name="operation" aria-label="Operación">
+              <option value="">Operación: todas</option>
+              <option value="Venta">Venta</option>
+              <option value="Alquiler">Alquiler</option>
+              <option value="Temporario">Temporario</option>
+            </select>
+          `);
+        }
       }
 
-      const price = sourcePrice;
+      let price = sourcePrice;
+      if (isHomeMap && !price) {
+        fullscreenSearch.insertAdjacentHTML("beforeend", `
+          <div class="price-range-filter price-filter-compact" data-price-range-filter data-max-ars="100000000" data-max-usd="1000000">
+            <div class="price-filter-row">
+              <span>Precio</span>
+              <input type="number" name="priceFrom" min="0" step="any" placeholder="Desde" aria-label="Precio desde" data-price-from-value />
+              <input type="number" name="priceTo" min="0" step="any" placeholder="Hasta" aria-label="Precio hasta" data-price-to-value />
+              <select name="priceCurrency" aria-label="Moneda del precio"><option value="USD">USD</option><option value="ARS">ARS</option></select>
+            </div>
+            <div class="price-range-slider">
+              <div class="price-range-line"></div>
+              <div class="price-range-fill" data-price-range-fill></div>
+              <input type="range" min="0" max="1000000" step="any" value="0" data-price-from-range aria-label="Deslizar precio desde" />
+              <input type="range" min="0" max="1000000" step="any" value="1000000" data-price-to-range aria-label="Deslizar precio hasta" />
+            </div>
+          </div>
+        `);
+        price = fullscreenSearch.querySelector("[data-price-range-filter]");
+        wirePriceRangeFilter(price);
+      }
       const readPrice = () => ({
         priceFrom: price?.querySelector('[name="priceFrom"]')?.value || "",
         priceTo: price?.querySelector('[name="priceTo"]')?.value || "",
@@ -4180,6 +4217,8 @@
       const cooperative = mapElement._mapInstance?.cooperativeGestures;
       if (isFullscreen) { cooperative?.disable(); fullscreenTip?.remove(); }
       else if (isMobileMapInteractionContext()) cooperative?.enable();
+      if (isFullscreen && action.parentElement !== mapElement) mapElement.append(action);
+      else if (!isFullscreen && action.parentElement !== mapElement.parentElement) mapElement.insertAdjacentElement("afterend", action);
       trigger.textContent = isFullscreen ? "Salir de pantalla completa" : "Ver mapa en pantalla completa";
       action.classList.toggle("is-map-fullscreen-control", isFullscreen);
       document.body.classList.toggle("map-fullscreen-open", isFullscreen);

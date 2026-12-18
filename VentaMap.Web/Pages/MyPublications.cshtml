@@ -295,6 +295,17 @@ else
                                 <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                                 <span>Compartir en estado de WhatsApp</span>
                             </button>
+                            @if (Model.IsCompany)
+                            {
+                                <button type="button"
+                                        class="ghost-pill publication-admin-copy-link publication-share-link"
+                                        data-copy-publication-link="true"
+                                        data-copy-label="Copiar link sin datos de contacto"
+                                        data-copy-url="@($"{detailUrl}?sinContacto=1")">
+                                    <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+                                    <span>Copiar link sin datos de contacto</span>
+                                </button>
+                            }
                         }
                         @if (Model.IsCompany)
                         {
