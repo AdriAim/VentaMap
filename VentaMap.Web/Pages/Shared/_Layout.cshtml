@@ -125,6 +125,7 @@
     var defaultMapStyleUrl = Configuration["Map:StyleUrl"] ?? string.Empty;
     var defaultMapTilesUrl = Configuration["Map:TilesUrlTemplate"] ?? string.Empty;
     var defaultMapAttribution = Configuration["Map:AttributionHtml"] ?? string.Empty;
+    var r2PublicBaseUrl = Configuration["Cloudflare:R2:PublicBaseUrl"] ?? string.Empty;
 
     if (isAuthenticated && int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var layoutUserId))
     {
@@ -164,7 +165,8 @@
       data-report-login-url="@reportLoginUrl"
       data-map-default-style-url="@defaultMapStyleUrl"
       data-map-default-tiles-url="@defaultMapTilesUrl"
-      data-map-default-attribution="@defaultMapAttribution">
+      data-map-default-attribution="@defaultMapAttribution"
+      data-r2-public-base-url="@r2PublicBaseUrl">
     <div class="page-backdrop"></div>
     @{
         var headerGroup = Context.Request.Query["group"].ToString();

@@ -9182,6 +9182,17 @@
   function buildGalleryThumbnailUrl(imageUrl) {
     const source = String(imageUrl || "").trim();
     if (!source || source.startsWith("/images/")) return source || "/images/logo4.png";
+
+    // The thumbnail endpoint only has access to objects managed by our R2
+    // bucket. Demo and legacy ads can reference external image providers; in
+    // those cases the original URL is already public and must be loaded as-is.
+    const r2PublicBaseUrl = String(document.body?.dataset?.r2PublicBaseUrl || "")
+      .trim()
+      .replace(/\/+$/, "");
+    if (!r2PublicBaseUrl || !source.toLowerCase().startsWith(`${r2PublicBaseUrl.toLowerCase()}/`)) {
+      return source;
+    }
+
     return `/api/content/gallery-thumbnail?source=${encodeURIComponent(source)}`;
   }
   window.__ventamapBuildGalleryCard = buildGalleryCard;
