@@ -85,6 +85,22 @@ public class ApplicationUser
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
+    // Attribution captured during the anonymous visit that led to this account.
+    [StringLength(32)]
+    public string RegistrationAcquisitionChannel { get; set; } = "other";
+
+    [StringLength(120)]
+    public string? RegistrationCampaignSource { get; set; }
+
+    [StringLength(120)]
+    public string? RegistrationCampaignMedium { get; set; }
+
+    [StringLength(160)]
+    public string? RegistrationCampaignName { get; set; }
+
+    [StringLength(255)]
+    public string? RegistrationReferrerHost { get; set; }
+
     public bool IsAdmin { get; set; }
 
     public bool IsDebugUser { get; set; }

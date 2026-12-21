@@ -384,6 +384,12 @@ static async Task EnsureUserCompatibilityColumnsAsync(VentaMapDbContext db)
         await EnsureColumnAsync(connection, "Users", "CompanyContactPhone3", "varchar(32) CHARACTER SET utf8mb4 NULL");
         await EnsureColumnAsync(connection, "Users", "CompanyContactName4", "varchar(120) CHARACTER SET utf8mb4 NULL");
         await EnsureColumnAsync(connection, "Users", "CompanyContactPhone4", "varchar(32) CHARACTER SET utf8mb4 NULL");
+        await EnsureColumnAsync(connection, "Users", "RegistrationAcquisitionChannel", "varchar(32) CHARACTER SET utf8mb4 NOT NULL DEFAULT 'other'");
+        await EnsureColumnAsync(connection, "Users", "RegistrationCampaignSource", "varchar(120) CHARACTER SET utf8mb4 NULL");
+        await EnsureColumnAsync(connection, "Users", "RegistrationCampaignMedium", "varchar(120) CHARACTER SET utf8mb4 NULL");
+        await EnsureColumnAsync(connection, "Users", "RegistrationCampaignName", "varchar(160) CHARACTER SET utf8mb4 NULL");
+        await EnsureColumnAsync(connection, "Users", "RegistrationReferrerHost", "varchar(255) CHARACTER SET utf8mb4 NULL");
+        await EnsureIndexAsync(connection, "Users", "IX_Users_RegistrationAcquisitionChannel", "CREATE INDEX `IX_Users_RegistrationAcquisitionChannel` ON `Users` (`RegistrationAcquisitionChannel`)");
     }
     finally
     {

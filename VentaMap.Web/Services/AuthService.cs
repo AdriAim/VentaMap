@@ -61,6 +61,7 @@ public class AuthService(
 
         var normalizedCompanyName = string.IsNullOrWhiteSpace(companyName) ? null : companyName.Trim();
         var normalizedCompanySlug = string.IsNullOrWhiteSpace(companySlug) ? null : NormalizeCompanySlug(companySlug);
+        var registrationAttribution = GetRegistrationAttribution();
 
         if (isCompany)
         {
@@ -103,6 +104,11 @@ public class AuthService(
             RespondsWhatsApp = respondsWhatsApp,
             ArgentineLocalityId = argentineLocalityId,
             HeaderPublicationGroupsCsv = string.IsNullOrWhiteSpace(headerPublicationGroupsCsv) ? null : headerPublicationGroupsCsv.Trim(),
+            RegistrationAcquisitionChannel = registrationAttribution.Channel,
+            RegistrationCampaignSource = registrationAttribution.Source,
+            RegistrationCampaignMedium = registrationAttribution.Medium,
+            RegistrationCampaignName = registrationAttribution.Campaign,
+            RegistrationReferrerHost = registrationAttribution.ReferrerHost,
             ContactPreference = BuildContactPreference(allowsSiteChat, respondsEmails, acceptsCalls, respondsWhatsApp),
             PasswordHash = provider == "Google" ? string.Empty : HashPassword(password),
             AuthProvider = provider
@@ -112,6 +118,31 @@ public class AuthService(
         await db.SaveChangesAsync();
         return (true, null, user);
     }
+
+    private RegistrationAttribution GetRegistrationAttribution()
+    {
+        var cookies = httpContextAccessor.HttpContext?.Request.Cookies;
+        var channel = CleanAttribution(cookies?[SiteAnalyticsService.AcquisitionChannelCookieName], 32);
+        return new RegistrationAttribution(
+            channel is "social_campaign" or "shared_link" ? channel : "other",
+            CleanAttribution(cookies?[SiteAnalyticsService.CampaignSourceCookieName], 120),
+            CleanAttribution(cookies?[SiteAnalyticsService.CampaignMediumCookieName], 120),
+            CleanAttribution(cookies?[SiteAnalyticsService.CampaignNameCookieName], 160),
+            CleanAttribution(cookies?[SiteAnalyticsService.ReferrerHostCookieName], 255));
+    }
+
+    private static string? CleanAttribution(string? value, int maxLength)
+    {
+        var trimmed = value?.Trim();
+        return string.IsNullOrWhiteSpace(trimmed) ? null : trimmed[..Math.Min(trimmed.Length, maxLength)];
+    }
+
+    private sealed record RegistrationAttribution(
+        string Channel,
+        string? Source,
+        string? Medium,
+        string? Campaign,
+        string? ReferrerHost);
 
     public static string NormalizeCompanySlug(string? companyName)
     {

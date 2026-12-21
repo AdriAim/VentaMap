@@ -9,6 +9,10 @@ public class SiteAnalyticsService(SiteVisitQueue queue, CurrentUserAccessor curr
     private const string VisitDayCookieName = "ventamap.site-visit-day";
     internal const string SessionCookieName = "ventamap.site-session";
     internal const string AcquisitionChannelCookieName = "ventamap.site-acquisition-channel";
+    internal const string CampaignSourceCookieName = "ventamap.site-campaign-source";
+    internal const string CampaignMediumCookieName = "ventamap.site-campaign-medium";
+    internal const string CampaignNameCookieName = "ventamap.site-campaign-name";
+    internal const string ReferrerHostCookieName = "ventamap.site-referrer-host";
 
     public void TrackVisit(HttpContext context)
     {
@@ -35,6 +39,10 @@ public class SiteAnalyticsService(SiteVisitQueue queue, CurrentUserAccessor curr
         if (isNewSession || string.IsNullOrWhiteSpace(context.Request.Cookies[AcquisitionChannelCookieName]))
         {
             context.Response.Cookies.Append(AcquisitionChannelCookieName, attribution.Channel, SessionCookieOptions(context));
+            SetSessionAttributionCookie(context, CampaignSourceCookieName, attribution.Source);
+            SetSessionAttributionCookie(context, CampaignMediumCookieName, attribution.Medium);
+            SetSessionAttributionCookie(context, CampaignNameCookieName, attribution.Campaign);
+            SetSessionAttributionCookie(context, ReferrerHostCookieName, attribution.ReferrerHost);
         }
 
         var argentinaDay = DateTime.UtcNow.AddHours(-3).Date;
@@ -108,6 +116,17 @@ public class SiteAnalyticsService(SiteVisitQueue queue, CurrentUserAccessor curr
         Secure = context.Request.IsHttps,
         Path = "/"
     };
+
+    private static void SetSessionAttributionCookie(HttpContext context, string name, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            context.Response.Cookies.Delete(name, new CookieOptions { Path = "/" });
+            return;
+        }
+
+        context.Response.Cookies.Append(name, value, SessionCookieOptions(context));
+    }
 
     private sealed record VisitAttribution(string Channel, string? Source, string? Medium, string? Campaign, string? ReferrerHost);
 }
