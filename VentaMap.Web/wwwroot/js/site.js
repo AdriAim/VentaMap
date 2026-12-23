@@ -7968,6 +7968,7 @@
     const state = [];
     let uploadChain = Promise.resolve();
     let draggingImageId = null;
+    let touchDrag = null;
     let didPersistPublication = false;
     let cleanupQueued = false;
 
@@ -8088,6 +8089,14 @@
       render();
     };
 
+    const moveImageToPrimary = id => {
+      const index = state.findIndex(item => item.id === id);
+      if (index <= 0) return;
+      const [item] = state.splice(index, 1);
+      state.unshift(item);
+      render();
+    };
+
     const render = () => {
       if (countNode) {
         countNode.textContent = `${state.length}/${maxImages} imágenes`;
@@ -8101,14 +8110,18 @@
         return;
       }
 
-      previews.innerHTML = state.map((item, index) => `
-        <article class="upload-preview ${index === 0 && !hasPrimaryVideo() ? "main" : ""}" draggable="true" data-upload-item-id="${item.id}">
+      previews.innerHTML = state.map((item, index) => {
+        const isPrimaryImage = index === 0;
+        return `
+        <article class="upload-preview ${isPrimaryImage && !hasPrimaryVideo() ? "main" : ""}" draggable="true" data-upload-item-id="${item.id}">
           <img src="${escapeAttribute(item.previewUrl)}" alt="${escapeAttribute(item.file.name)}" />
-          <span class="gallery-badge ${index === 0 && !hasPrimaryVideo() ? "upload-primary-badge" : ""}">${index === 0 && !hasPrimaryVideo() ? "Principal" : `#${index + 1}`}</span>
+          <span class="gallery-badge ${isPrimaryImage ? "upload-primary-badge" : ""}">${isPrimaryImage ? "Foto principal" : `#${index + 1}`}</span>
           <span class="upload-status">${escapeHtml(item.statusText || (item.uploadedUrl ? "Listo" : "Subiendo..."))}</span>
+          <button type="button" class="upload-action upload-primary-action ${isPrimaryImage ? "is-selected" : ""}" data-upload-action="primary" data-upload-id="${item.id}" aria-label="${isPrimaryImage ? "Foto principal seleccionada" : "Elegir como foto principal"}" aria-pressed="${isPrimaryImage ? "true" : "false"}" title="Elegir foto principal"><i class="fa-solid fa-star" aria-hidden="true"></i></button>
           <button type="button" class="gallery-nav gallery-nav-next upload-action" data-upload-action="remove" data-upload-id="${item.id}" aria-label="Quitar imagen">&times;</button>
         </article>
-      `).join("");
+      `;
+      }).join("");
 
       updateHiddenValue();
     };
@@ -8309,7 +8322,75 @@
 
       if (button.getAttribute("data-upload-action") === "remove") {
         removeById(id);
+      } else if (button.getAttribute("data-upload-action") === "primary") {
+        moveImageToPrimary(id);
       }
+    });
+
+    const clearTouchDrag = () => {
+      if (!touchDrag) return;
+      window.clearTimeout(touchDrag.holdTimer);
+      previews?.querySelectorAll(".upload-preview.is-touch-dragging, .upload-preview.is-drop-target").forEach(node => {
+        node.classList.remove("is-touch-dragging", "is-drop-target");
+      });
+      previews?.classList.remove("is-touch-reordering");
+      touchDrag = null;
+    };
+
+    const updateTouchDropTarget = (clientX, clientY) => {
+      if (!touchDrag?.active) return null;
+      const target = document.elementFromPoint(clientX, clientY)?.closest?.("[data-upload-item-id]");
+      const targetId = target?.getAttribute("data-upload-item-id") || null;
+      previews.querySelectorAll(".upload-preview.is-drop-target").forEach(node => node.classList.remove("is-drop-target"));
+      if (target && targetId && targetId !== touchDrag.sourceId) {
+        target.classList.add("is-drop-target");
+        return targetId;
+      }
+      return null;
+    };
+
+    previews?.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "touch" || event.target.closest("button")) return;
+      const card = event.target.closest("[data-upload-item-id]");
+      const sourceId = card?.getAttribute("data-upload-item-id");
+      if (!card || !sourceId) return;
+
+      touchDrag = {
+        pointerId: event.pointerId,
+        sourceId,
+        active: false,
+        holdTimer: window.setTimeout(() => {
+          if (!touchDrag || touchDrag.pointerId !== event.pointerId) return;
+          touchDrag.active = true;
+          card.classList.add("is-touch-dragging");
+          previews.classList.add("is-touch-reordering");
+          card.setPointerCapture?.(event.pointerId);
+          navigator.vibrate?.(12);
+          updateTouchDropTarget(event.clientX, event.clientY);
+        }, 350)
+      };
+    });
+
+    previews?.addEventListener("pointermove", event => {
+      if (!touchDrag || touchDrag.pointerId !== event.pointerId || !touchDrag.active) return;
+      event.preventDefault();
+      updateTouchDropTarget(event.clientX, event.clientY);
+    }, { passive: false });
+
+    const finishTouchDrag = event => {
+      if (!touchDrag || touchDrag.pointerId !== event.pointerId) return;
+      if (touchDrag.active) {
+        event.preventDefault();
+        const targetId = updateTouchDropTarget(event.clientX, event.clientY);
+        if (targetId) moveImage(touchDrag.sourceId, targetId);
+      }
+      clearTouchDrag();
+    };
+
+    previews?.addEventListener("pointerup", finishTouchDrag);
+    previews?.addEventListener("pointercancel", finishTouchDrag);
+    previews?.addEventListener("contextmenu", event => {
+      if (touchDrag?.active) event.preventDefault();
     });
 
     previews?.addEventListener("dragstart", event => {

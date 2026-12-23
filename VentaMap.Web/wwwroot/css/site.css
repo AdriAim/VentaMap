@@ -3867,6 +3867,7 @@ textarea:focus {
   min-height: 120px;
   cursor: grab;
   user-select: none;
+  touch-action: none;
 }
 
 .upload-preview.main {
@@ -3876,6 +3877,16 @@ textarea:focus {
 .upload-preview.is-dragging {
   opacity: 0.72;
   cursor: grabbing;
+}
+
+.upload-preview.is-touch-dragging {
+  opacity: 0.72;
+  cursor: grabbing;
+  transform: scale(0.96);
+}
+
+.upload-previews.is-touch-reordering .upload-preview:not(.is-touch-dragging) {
+  transition: box-shadow 120ms ease, transform 120ms ease;
 }
 
 .upload-preview.is-drop-target {
@@ -3936,6 +3947,28 @@ textarea:focus {
 .upload-action[data-upload-action="remove"] {
   right: 0.7rem;
   left: auto;
+}
+
+.upload-primary-action {
+  position: absolute;
+  top: 0.7rem;
+  right: 3rem;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(24, 29, 41, 0.72);
+  cursor: pointer;
+}
+
+.upload-primary-action.is-selected {
+  color: #fff4b1;
+  background: rgba(24, 29, 41, 0.86);
 }
 
 .upload-primary-badge {
