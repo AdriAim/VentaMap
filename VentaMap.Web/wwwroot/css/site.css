@@ -8520,6 +8520,18 @@ textarea.input-validation-error,
     box-shadow: none;
   }
 
+  .nav-links a.nav-shared-lists {
+    min-width: 0;
+    white-space: normal;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .nav-shared-lists span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .nav-main-link,
   .nav-main-link:hover,
   .nav-main-link:focus-visible,
