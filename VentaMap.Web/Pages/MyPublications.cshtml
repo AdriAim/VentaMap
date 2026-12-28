@@ -170,7 +170,12 @@ else
             var ownerPreviewUrl = $"{detailUrl}?ownerView=1";
             var ownerPreviewApiUrl = $"/api/content/details/{publication.Id}?ownerView=1";
             var imageUrl = publication.ImageList.FirstOrDefault();
-            var ownerImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? null : $"/api/content/owner-media/{publication.Id}";
+            var firstImageId = publication.MediaItems
+                .Where(media => media.MediaType == PublicationMediaType.Image && !string.IsNullOrWhiteSpace(media.Url))
+                .OrderBy(media => media.SortOrder)
+                .Select(media => media.Id)
+                .FirstOrDefault();
+            var ownerImageUrl = string.IsNullOrWhiteSpace(imageUrl) ? null : $"/api/content/owner-media/{publication.Id}?v={firstImageId}";
             var isPendingPayment = publication.Status == PublicationStatus.PendingPayment;
             var isSold = publication.Status == PublicationStatus.Sold;
             var companyManualStatus = !Model.IsCompany

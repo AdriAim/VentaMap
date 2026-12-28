@@ -1160,20 +1160,20 @@ public partial class ContentController(
             return Unauthorized();
         }
 
-        var imageUrl = await db.Publications
+        var imageUrl = await db.PublicationMedia
             .AsNoTracking()
-            .Where(x => x.Id == publicationId && x.UserId == userId)
-            .SelectMany(x => x.MediaItems
-                .Where(media => media.MediaType == PublicationMediaType.Image && !string.IsNullOrWhiteSpace(media.Url))
-                .OrderByDescending(media => media.IsPrimary)
-                .ThenBy(media => media.SortOrder)
-                .Select(media => media.Url))
+            .Where(media => media.PublicationId == publicationId
+                && media.Publication != null && media.Publication.UserId == userId
+                && media.MediaType == PublicationMediaType.Image && !string.IsNullOrWhiteSpace(media.Url))
+            .OrderBy(media => media.SortOrder)
+            .Select(media => media.Url)
             .FirstOrDefaultAsync(cancellationToken);
         if (string.IsNullOrWhiteSpace(imageUrl))
         {
             return NotFound();
         }
 
+        Response.Headers.CacheControl = "private, no-store";
         var file = await imageStorageService.GetManagedPublicObjectAsync(imageUrl, cancellationToken);
         if (file is not null) return File(file.Value.Content, file.Value.ContentType);
         return Redirect(imageUrl);
