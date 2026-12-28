@@ -4395,6 +4395,7 @@
     const marker = new sdk.Marker({ color: "#ff4b5f", draggable: true })
       .setLngLat(defaultCenter.center)
       .addTo(instance);
+    let coordinateSelectionVersion = 0;
 
     const syncLocation = ({ lat, lng, locality, address, searchValue, flyTo = true }) => {
       if (noLocationMode) {
@@ -4489,11 +4490,25 @@
 
     marker.on("dragend", async () => {
       const position = marker.getLngLat();
-      await resolveCreateLocationFromCoordinates(reverseGeocodingUrlTemplate, position.lng, position.lat, syncLocation);
+      const selectionVersion = ++coordinateSelectionVersion;
+      await resolveCreateLocationFromCoordinates(
+        reverseGeocodingUrlTemplate,
+        position.lng,
+        position.lat,
+        syncLocation,
+        () => selectionVersion === coordinateSelectionVersion
+      );
     });
 
     instance.on("click", async event => {
-      await resolveCreateLocationFromCoordinates(reverseGeocodingUrlTemplate, event.lngLat.lng, event.lngLat.lat, syncLocation);
+      const selectionVersion = ++coordinateSelectionVersion;
+      await resolveCreateLocationFromCoordinates(
+        reverseGeocodingUrlTemplate,
+        event.lngLat.lng,
+        event.lngLat.lat,
+        syncLocation,
+        () => selectionVersion === coordinateSelectionVersion
+      );
     });
 
     const runSearch = async () => {
@@ -4504,11 +4519,17 @@
       const query = String(searchInput?.value || "").trim();
       if (!query) return;
 
-      const results = await geocodeCreateLocation(geocodingSearchUrlTemplate, query);
+      let results;
+      try {
+        results = await geocodeCreateLocation(geocodingSearchUrlTemplate, query);
+      } catch {
+        if (summary) summary.textContent = "No pudimos buscar esa dirección ahora. Podés ubicarla manualmente haciendo clic en el mapa o arrastrando el pin.";
+        return;
+      }
       // Nominatim can return a municipality as its first result even when it
       // did not find the requested street. Never place a pin for that fallback.
       const exactFeature = results?.find(candidate => isExactStreetAndNumberMatch(query, candidate));
-      const feature = exactFeature || results?.find(candidate => isStreetNameMatch(query, candidate));
+      const feature = exactFeature || results?.find(candidate => candidate.category === "highway" && candidate.type !== "bus_stop" && isStreetNameMatch(query, candidate));
       if (!feature) {
         if (summary) summary.textContent = "No encontramos una coincidencia exacta de calle y altura. Podés ubicarla manualmente haciendo clic en el mapa o arrastrando el pin.";
         if (searchInput?.dataset.expressAutoSearch === "true") {
@@ -4626,19 +4647,37 @@
     return { center: supportedMapCenter, zoom: 4.8 };
   }
 
-  async function resolveCreateLocationFromCoordinates(reverseGeocodingUrlTemplate, lng, lat, syncLocation) {
+  async function resolveCreateLocationFromCoordinates(reverseGeocodingUrlTemplate, lng, lat, syncLocation, isCurrentSelection = () => true) {
     if (!isWithinSupportedRegion(lng, lat)) {
       return;
     }
 
-    const feature = await reverseGeocodeCreateLocation(reverseGeocodingUrlTemplate, lng, lat);
+    const coordinateLabel = `Lat ${Number(lat).toFixed(5)}, Lng ${Number(lng).toFixed(5)}`;
+    // A selected point is valid even when reverse geocoding is unavailable
+    // (e.g. mobile network/CORS failures). Save it before the optional lookup.
     syncLocation({
       lat,
       lng,
-      locality: feature ? extractLocalityFromFeature(feature) : `Lat ${Number(lat).toFixed(5)}, Lng ${Number(lng).toFixed(5)}`,
-      address: feature?.address || `Lat ${Number(lat).toFixed(5)}, Lng ${Number(lng).toFixed(5)}`,
-      searchValue: feature?.address || `Lat ${Number(lat).toFixed(5)}, Lng ${Number(lng).toFixed(5)}`
+      locality: coordinateLabel,
+      address: coordinateLabel,
+      searchValue: coordinateLabel
     });
+
+    try {
+      const feature = await reverseGeocodeCreateLocation(reverseGeocodingUrlTemplate, lng, lat);
+      if (!feature || !isCurrentSelection()) return;
+
+      syncLocation({
+        lat,
+        lng,
+        locality: extractLocalityFromFeature(feature),
+        address: feature.address || coordinateLabel,
+        searchValue: feature.address || coordinateLabel,
+        flyTo: false
+      });
+    } catch {
+      // The coordinate fallback above remains a valid manually placed pin.
+    }
   }
 
   async function geocodeCreateLocation(geocodingSearchUrlTemplate, query) {
@@ -4654,11 +4693,16 @@
       return Array.isArray(payload) ? payload.map(normalizeNominatimFeature) : [];
     };
 
-    const variants = [query];
+    const expandedQuery = query.replace(/\b(bv|bvd|blvd|boulevard)\.?(?=\s|,|$)/gi, "Bulevar")
+      .replace(/\b(av|avda)\.?(?=\s|,|$)/gi, "Avenida")
+      .replace(/\b(pje|psje)\.?(?=\s|,|$)/gi, "Pasaje")
+      .replace(/\b(rn)\.?(?=\s|,|$)/gi, "Ruta Nacional")
+      .replace(/\b(rp)\.?(?=\s|,|$)/gi, "Ruta Provincial");
+    const variants = [expandedQuery, query];
     if (/\bprimero\s+de\b/i.test(query)) variants.push(query.replace(/\bprimero\s+de\b/i, "1 de"));
     // Address databases often contain the street but not every street number.
-    const withoutStreetNumber = query.replace(/\b(?:al\s+)?\d{1,6}\b/i, "").replace(/\s+,/g, ",").trim();
-    if (withoutStreetNumber && withoutStreetNumber !== query) variants.push(withoutStreetNumber);
+    const withoutStreetNumber = expandedQuery.replace(/\b(?:al\s+)?\d{1,6}\b/i, "").replace(/\s+,/g, ",").trim();
+    if (withoutStreetNumber && withoutStreetNumber !== expandedQuery) variants.push(withoutStreetNumber);
 
     const results = [];
     for (const variant of [...new Set(variants)]) {
@@ -4677,9 +4721,9 @@
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
     const requested = normalize(query);
-    const returned = normalize([feature?.address, feature?.displayName, feature?.rawAddress?.road].filter(Boolean).join(" "));
     const numbers = requested.match(/\b\d{1,6}\b/g) || [];
-    return numbers.length > 0 && numbers.some(number => returned.includes(number));
+    const houseNumber = normalize(feature?.rawAddress?.house_number).trim();
+    return numbers.length > 0 && numbers.includes(houseNumber);
   }
 
   function isStreetNameMatch(query, feature) {
@@ -4689,7 +4733,7 @@
       .toLowerCase();
     const requested = normalize(query);
     const returned = normalize([feature?.address, feature?.displayName, feature?.rawAddress?.road].filter(Boolean).join(" "));
-    const ignoredWords = new Set(["calle", "avenida", "av", "pasaje", "ruta", "camino", "al", "la", "el", "de", "del", "santa", "fe", "argentina"]);
+    const ignoredWords = new Set(["calle", "avenida", "av", "avda", "bulevar", "boulevard", "bv", "bvd", "blvd", "pasaje", "pje", "psje", "ruta", "camino", "al", "la", "el", "de", "del", "santa", "fe", "argentina"]);
     const words = requested.match(/[a-z]{3,}/g) || [];
     const distinctiveWords = [...new Set(words.filter(word => !ignoredWords.has(word)))];
     return distinctiveWords.length > 0
@@ -4737,6 +4781,8 @@
     return {
       lat: latitude,
       lng: longitude,
+      category: feature.category || feature.class || "",
+      type: feature.type || "",
       address: feature.display_name || "",
       displayName: feature.display_name || "",
       rawAddress: feature.address || {},
