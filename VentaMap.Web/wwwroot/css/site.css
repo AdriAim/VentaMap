@@ -3649,6 +3649,24 @@ textarea:focus {
   align-items: end;
 }
 
+.create-map-wrapper {
+  position: relative;
+}
+
+.create-map-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  color: #e02742;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 3px #fff, 0 0 5px #fff;
+  pointer-events: none;
+}
+
 .create-map-canvas {
   width: 100%;
   height: clamp(260px, 33vh, 420px);

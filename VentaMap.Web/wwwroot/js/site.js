@@ -4366,6 +4366,7 @@
     const searchInput = form.querySelector('input[name="locationSearch"]');
     const noLocationInput = form.querySelector("[data-create-no-location]");
     const searchButton = form.querySelector("[data-create-address-search]");
+    const centerButton = form.querySelector("[data-create-map-center]");
     const summary = form.querySelector("[data-create-location-summary]");
     let noLocationMode = Boolean(noLocationInput?.checked);
     const fallbackLocality = String(localityInput?.value || "").trim();
@@ -4428,6 +4429,8 @@
       if (searchButton) {
         searchButton.disabled = enabled || !geocodingSearchUrlTemplate;
       }
+      if (centerButton) centerButton.disabled = enabled;
+      if (enabled) coordinateSelectionVersion++;
 
       if (enabled) {
         if (latitudeInput) latitudeInput.value = fallbackLatitude !== null ? String(fallbackLatitude) : "";
@@ -4470,6 +4473,7 @@
     if (searchButton) {
       searchButton.disabled = !geocodingSearchUrlTemplate || noLocationMode;
     }
+    if (centerButton) centerButton.disabled = noLocationMode;
 
     const initialLat = numberOrNull(latitudeInput?.value || "");
     const initialLng = numberOrNull(longitudeInput?.value || "");
@@ -4511,6 +4515,19 @@
       );
     });
 
+    centerButton?.addEventListener("click", () => {
+      if (noLocationMode) return;
+      const position = instance.getCenter();
+      const selectionVersion = ++coordinateSelectionVersion;
+      resolveCreateLocationFromCoordinates(
+        reverseGeocodingUrlTemplate,
+        position.lng,
+        position.lat,
+        syncLocation,
+        () => selectionVersion === coordinateSelectionVersion
+      );
+    });
+
     const runSearch = async () => {
       if (noLocationMode) {
         return;
@@ -4518,20 +4535,22 @@
 
       const query = String(searchInput?.value || "").trim();
       if (!query) return;
+      const searchVersion = ++coordinateSelectionVersion;
 
       let results;
       try {
         results = await geocodeCreateLocation(geocodingSearchUrlTemplate, query);
       } catch {
-        if (summary) summary.textContent = "No pudimos buscar esa dirección ahora. Podés ubicarla manualmente haciendo clic en el mapa o arrastrando el pin.";
+        if (summary && searchVersion === coordinateSelectionVersion) summary.textContent = "No pudimos buscar esa dirección ahora. Mové el mapa y fijá el punto en el centro.";
         return;
       }
+      if (searchVersion !== coordinateSelectionVersion || noLocationMode) return;
       // Nominatim can return a municipality as its first result even when it
       // did not find the requested street. Never place a pin for that fallback.
       const exactFeature = results?.find(candidate => isExactStreetAndNumberMatch(query, candidate));
       const feature = exactFeature || results?.find(candidate => candidate.category === "highway" && candidate.type !== "bus_stop" && isStreetNameMatch(query, candidate));
       if (!feature) {
-        if (summary) summary.textContent = "No encontramos una coincidencia exacta de calle y altura. Podés ubicarla manualmente haciendo clic en el mapa o arrastrando el pin.";
+        if (summary) summary.textContent = "No encontramos esa dirección. Mové el mapa y fijá el punto en el centro.";
         if (searchInput?.dataset.expressAutoSearch === "true") {
           const locationToggle = form.querySelector('[data-section-toggle="location"]');
           if (locationToggle) {
@@ -4660,7 +4679,8 @@
       lng,
       locality: coordinateLabel,
       address: coordinateLabel,
-      searchValue: coordinateLabel
+      searchValue: coordinateLabel,
+      flyTo: false
     });
 
     try {

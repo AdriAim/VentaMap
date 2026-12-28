@@ -294,7 +294,7 @@
                 <div class="section-heading" data-section-heading>
                     <span class="eyebrow create-step-label">Ubicación (Opcional)</span>
                     <h2>Marca el punto en el mapa</h2>
-                    <p>Busca una direccion o hace clic sobre el mapa para fijar la ubicacion del anuncio.</p>
+                    <p>Buscá una dirección o mové el mapa y fijá el punto manualmente.</p>
                     <div class="upload-photo-tip">
                         <div class="upload-photo-tip-icon" aria-hidden="true">
                             <i class="fa-solid fa-map-location-dot"></i>
@@ -324,6 +324,8 @@
                     </div>
                     <p class="field-hint" id="location-search-hint">La dirección ingresada se utilizará para ubicar el pin en el mapa y no se publicará. Solo será visible la ubicación marcada en el mapa. Ejemplo de búsqueda: San Martín 1111, Santa Fe.</p>
 
+                    <p class="field-hint">Para ubicarlo manualmente, mové el mapa hasta que la cruz señale el lugar y tocá «Fijar punto en el centro».</p>
+                    <div class="create-map-wrapper">
                     <div class="create-map-canvas"
                          data-create-map
                          data-map-style-url="@Model.MapStyleUrl"
@@ -333,6 +335,9 @@
                          data-map-initial-lng="@(Model.SuggestedMapLongitude.HasValue ? Model.SuggestedMapLongitude.Value.ToString(CultureInfo.InvariantCulture) : string.Empty)"
                          data-map-geocoding-search-url="@Model.MapGeocodingSearchUrlTemplate"
                          data-map-reverse-geocoding-url="@Model.MapReverseGeocodingUrlTemplate"></div>
+                    <span class="create-map-crosshair" aria-hidden="true">+</span>
+                    </div>
+                    <button type="button" class="ghost-pill" data-create-map-center disabled>Fijar punto en el centro</button>
                     <p class="create-map-summary" data-create-location-summary>
                         @(string.IsNullOrWhiteSpace(Model.SuggestedLocalityLabel)
                             ? "Elegi una ubicacion en el mapa o buscala por direccion."
