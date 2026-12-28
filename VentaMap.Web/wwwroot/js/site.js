@@ -4366,7 +4366,6 @@
     const searchInput = form.querySelector('input[name="locationSearch"]');
     const noLocationInput = form.querySelector("[data-create-no-location]");
     const searchButton = form.querySelector("[data-create-address-search]");
-    const centerButton = form.querySelector("[data-create-map-center]");
     const summary = form.querySelector("[data-create-location-summary]");
     let noLocationMode = Boolean(noLocationInput?.checked);
     const fallbackLocality = String(localityInput?.value || "").trim();
@@ -4429,7 +4428,6 @@
       if (searchButton) {
         searchButton.disabled = enabled || !geocodingSearchUrlTemplate;
       }
-      if (centerButton) centerButton.disabled = enabled;
       if (enabled) coordinateSelectionVersion++;
 
       if (enabled) {
@@ -4473,7 +4471,6 @@
     if (searchButton) {
       searchButton.disabled = !geocodingSearchUrlTemplate || noLocationMode;
     }
-    if (centerButton) centerButton.disabled = noLocationMode;
 
     const initialLat = numberOrNull(latitudeInput?.value || "");
     const initialLng = numberOrNull(longitudeInput?.value || "");
@@ -4504,28 +4501,75 @@
       );
     });
 
-    instance.on("click", async event => {
-      const selectionVersion = ++coordinateSelectionVersion;
-      await resolveCreateLocationFromCoordinates(
-        reverseGeocodingUrlTemplate,
-        event.lngLat.lng,
-        event.lngLat.lat,
-        syncLocation,
-        () => selectionVersion === coordinateSelectionVersion
-      );
-    });
-
-    centerButton?.addEventListener("click", () => {
+    const selectMapPoint = (lng, lat) => {
       if (noLocationMode) return;
-      const position = instance.getCenter();
       const selectionVersion = ++coordinateSelectionVersion;
       resolveCreateLocationFromCoordinates(
         reverseGeocodingUrlTemplate,
-        position.lng,
-        position.lat,
+        lng,
+        lat,
         syncLocation,
         () => selectionVersion === coordinateSelectionVersion
       );
+    };
+
+    // Some mobile browsers do not emit MapLibre's click after a touch.
+    // Recognize both taps and long presses without interfering with map pans.
+    const mapCanvas = instance.getCanvas();
+    let touchStart = null;
+    let longPressTimer = null;
+    let lastTouchSelection = 0;
+    const clearMapTouch = () => {
+      window.clearTimeout(longPressTimer);
+      longPressTimer = null;
+      touchStart = null;
+    };
+    const selectTouchPoint = (x, y) => {
+      const bounds = mapCanvas.getBoundingClientRect();
+      const position = instance.unproject([x - bounds.left, y - bounds.top]);
+      lastTouchSelection = Date.now();
+      selectMapPoint(position.lng, position.lat);
+    };
+    mapCanvas.addEventListener("touchstart", event => {
+      if (event.touches.length !== 1) {
+        clearMapTouch();
+        return;
+      }
+      const touch = event.touches[0];
+      clearMapTouch();
+      touchStart = { id: touch.identifier, x: touch.clientX, y: touch.clientY, selected: false };
+      longPressTimer = window.setTimeout(() => {
+        if (!touchStart) return;
+        touchStart.selected = true;
+        selectTouchPoint(touchStart.x, touchStart.y);
+      }, 500);
+    }, { passive: true });
+    mapCanvas.addEventListener("touchmove", event => {
+      if (!touchStart) return;
+      const touch = Array.from(event.touches).find(item => item.identifier === touchStart.id);
+      if (event.touches.length !== 1 || !touch || Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) > 10) clearMapTouch();
+    }, { passive: true });
+    mapCanvas.addEventListener("touchcancel", clearMapTouch, { passive: true });
+    mapCanvas.addEventListener("contextmenu", event => event.preventDefault());
+    mapCanvas.addEventListener("touchend", event => {
+      if (!touchStart || event.touches.length) {
+        clearMapTouch();
+        return;
+      }
+      const touch = Array.from(event.changedTouches).find(item => item.identifier === touchStart.id);
+      const start = touchStart;
+      clearMapTouch();
+      if (start.selected) {
+        lastTouchSelection = Date.now();
+        return;
+      }
+      if (!touch || Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10) return;
+      selectTouchPoint(touch.clientX, touch.clientY);
+    }, { passive: true });
+
+    instance.on("click", event => {
+      if (Date.now() - lastTouchSelection < 700) return;
+      selectMapPoint(event.lngLat.lng, event.lngLat.lat);
     });
 
     const runSearch = async () => {
@@ -4541,7 +4585,7 @@
       try {
         results = await geocodeCreateLocation(geocodingSearchUrlTemplate, query);
       } catch {
-        if (summary && searchVersion === coordinateSelectionVersion) summary.textContent = "No pudimos buscar esa dirección ahora. Mové el mapa y fijá el punto en el centro.";
+        if (summary && searchVersion === coordinateSelectionVersion) summary.textContent = "No pudimos buscar esa dirección ahora. Tocá el mapa para marcar el punto.";
         return;
       }
       if (searchVersion !== coordinateSelectionVersion || noLocationMode) return;
@@ -4550,7 +4594,7 @@
       const exactFeature = results?.find(candidate => isExactStreetAndNumberMatch(query, candidate));
       const feature = exactFeature || results?.find(candidate => candidate.category === "highway" && candidate.type !== "bus_stop" && isStreetNameMatch(query, candidate));
       if (!feature) {
-        if (summary) summary.textContent = "No encontramos esa dirección. Mové el mapa y fijá el punto en el centro.";
+        if (summary) summary.textContent = "No encontramos esa dirección. Tocá el mapa para marcar el punto.";
         if (searchInput?.dataset.expressAutoSearch === "true") {
           const locationToggle = form.querySelector('[data-section-toggle="location"]');
           if (locationToggle) {
