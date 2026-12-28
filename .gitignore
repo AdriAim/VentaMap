@@ -25,6 +25,7 @@ artifacts/buildcheck-*/
 appsettings.Development.json
 
 node_modules/
+sixlabors.lic
 dist/
 coverage/
 HOSTINGER_CREDENCIALES.local.md

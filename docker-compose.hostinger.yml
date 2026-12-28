@@ -35,6 +35,8 @@ services:
       dockerfile: Dockerfile
       args:
         BUILD_CONFIGURATION: Release
+      secrets:
+        - sixlabors_license
     container_name: ventamap-web
     restart: unless-stopped
     depends_on:
@@ -167,6 +169,10 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+secrets:
+  sixlabors_license:
+    file: ${SIXLABORS_LICENSE_FILE:-/root/ventamap-secrets/sixlabors.lic}
 
 volumes:
   mysql_data:

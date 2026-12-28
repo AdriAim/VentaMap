@@ -21,12 +21,12 @@ COPY ["VentaMap.Web.csproj", "."]
 RUN dotnet restore "./VentaMap.Web.csproj"
 COPY . .
 WORKDIR "/src/."
-RUN dotnet build "./VentaMap.Web.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN --mount=type=secret,id=sixlabors_license,required=true dotnet build "./VentaMap.Web.csproj" -c $BUILD_CONFIGURATION -o /app/build -p:SixLaborsLicenseFile=/run/secrets/sixlabors_license
 
 # Esta fase se usa para publicar el proyecto de servicio que se copiará en la fase final.
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./VentaMap.Web.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN --mount=type=secret,id=sixlabors_license,required=true dotnet publish "./VentaMap.Web.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false -p:SixLaborsLicenseFile=/run/secrets/sixlabors_license
 
 # Esta fase se usa en producción o cuando se ejecuta desde VS en modo normal (valor predeterminado cuando no se usa la configuración de depuración)
 FROM base AS final
