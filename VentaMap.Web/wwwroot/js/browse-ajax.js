@@ -37,6 +37,20 @@
       ) return;
 
       event.preventDefault();
+      const viewSwitch = link.closest(".gallery-view-switch");
+      if (viewSwitch) {
+        const form = document.querySelector("#api-page [data-browse-search-form]");
+        if (form) {
+          // El selector de vista debe usar lo que está seleccionado ahora,
+          // aunque todavía no se haya presionado "Buscar".
+          const currentParams = new URLSearchParams(new FormData(form));
+          const requestedMode = url.searchParams.get("mode");
+          if (requestedMode) currentParams.set("mode", requestedMode);
+          currentParams.set("page", "1");
+          loadBrowseResults(currentParams, true, "results");
+          return;
+        }
+      }
       const scrollTarget = url.hash === "#search-panel" ? "search-panel" : "results";
       loadBrowseResults(url.searchParams, true, scrollTarget);
     });
