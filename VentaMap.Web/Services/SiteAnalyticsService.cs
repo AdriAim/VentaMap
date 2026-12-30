@@ -36,7 +36,11 @@ public class SiteAnalyticsService(SiteVisitQueue queue, CurrentUserAccessor curr
         }
 
         var attribution = GetAttribution(context.Request);
-        if (isNewSession || string.IsNullOrWhiteSpace(context.Request.Cookies[AcquisitionChannelCookieName]))
+        // Una campaña o enlace compartido explícito debe actualizar la
+        // atribución aunque el visitante ya tenga una sesión abierta.
+        if (isNewSession
+            || string.IsNullOrWhiteSpace(context.Request.Cookies[AcquisitionChannelCookieName])
+            || attribution.Channel is "social_campaign" or "shared_link")
         {
             context.Response.Cookies.Append(AcquisitionChannelCookieName, attribution.Channel, SessionCookieOptions(context));
             SetSessionAttributionCookie(context, CampaignSourceCookieName, attribution.Source);
