@@ -13,6 +13,7 @@ public class CreatePublicationContentViewModel
     public string? CurrentUserName { get; set; }
     public string? CurrentUserEmail { get; set; }
     public string? CurrentUserPhone { get; set; }
+    public List<CompanyPublicationContactOption> CompanyContacts { get; set; } = [];
     public string? SuggestedLocalityLabel { get; set; }
     public double? SuggestedMapLatitude { get; set; }
     public double? SuggestedMapLongitude { get; set; }
@@ -41,6 +42,13 @@ public class CreatePublicationContentViewModel
     public decimal CompanyMonthlyAmount { get; set; }
     public List<CreatePublicationDynamicFieldValueSeed> InitialDynamicFieldValues { get; set; } = [];
     public List<string> OperationOptions { get; set; } = [];
+}
+
+public class CompanyPublicationContactOption
+{
+    public string Name { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public bool IsVisible { get; set; } = true;
 }
 
 public class CreatePublicationDynamicFieldValueSeed

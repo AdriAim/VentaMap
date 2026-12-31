@@ -902,6 +902,7 @@ public partial class ContentController(
             CurrentUserName = user?.Name ?? User.Identity?.Name,
             CurrentUserEmail = user?.Email,
             CurrentUserPhone = user?.Phone,
+            CompanyContacts = BuildCompanyContacts(user),
             SuggestedLocalityLabel = suggestedLabel,
             SuggestedMapLatitude = user?.ArgentineLocality?.Latitude,
             SuggestedMapLongitude = user?.ArgentineLocality?.Longitude,
@@ -1009,7 +1010,10 @@ public partial class ContentController(
             PrimaryMediaType = publication.IsVideoPrimary ? "video" : "image",
             ContactName = publication.ContactName,
             ContactPhone = publication.ContactPhone,
+            AdditionalContactPhones = publication.AdditionalContactPhones,
+            VisibleContactPhones = publication.VisibleContactPhones,
             ContactEmail = publication.ContactEmail,
+            ShowContactEmail = publication.ShowContactEmail,
             Operation = publication.OperationType?.ToDisplayName(),
             Featured = publication.Featured,
             InternalNotes = publication.InternalNotes,
@@ -1044,6 +1048,7 @@ public partial class ContentController(
             CurrentUserName = user.Name,
             CurrentUserEmail = user.Email,
             CurrentUserPhone = user.Phone,
+            CompanyContacts = BuildCompanyContacts(user),
             SuggestedLocalityLabel = string.IsNullOrWhiteSpace(publication.Locality) ? null : publication.Locality,
             SuggestedMapLatitude = publication.HideFromMap
                 ? user.ArgentineLocality?.Latitude
@@ -1260,8 +1265,24 @@ public partial class ContentController(
             }
             request.Address = null;
         }
-        request.ContactName = user.Name;
-        request.ContactPhone = user.Phone;
+        if (user.IsCompany)
+        {
+            var contacts = BuildCompanyContacts(user);
+            var selected = contacts.FirstOrDefault(x => string.Equals(x.Phone, request.ContactPhone, StringComparison.OrdinalIgnoreCase)) ?? contacts.FirstOrDefault();
+            request.ContactName = selected?.Name ?? user.Name;
+            request.ContactPhone = selected?.Phone ?? user.Phone;
+            var visiblePhones = (request.VisibleContactPhones ?? request.ContactPhone ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            visiblePhones.Add(request.ContactPhone);
+            request.VisibleContactPhones = string.Join("|", visiblePhones);
+            request.AdditionalContactPhones = string.Join("|", contacts.Where(x => visiblePhones.Contains(x.Phone) && !string.Equals(x.Phone, request.ContactPhone, StringComparison.OrdinalIgnoreCase)).Select(x => x.Phone));
+        }
+        else
+        {
+            request.ContactName = user.Name;
+            request.ContactPhone = user.Phone;
+            request.AdditionalContactPhones = null;
+            request.VisibleContactPhones = null;
+        }
         request.ContactEmail = user.Email;
         request.PublisherMode = "Account";
         request.VideoUrl = string.IsNullOrWhiteSpace(request.VideoUrl) ? null : request.VideoUrl.Trim();
@@ -1380,8 +1401,24 @@ public partial class ContentController(
             request.Address = null;
         }
 
-        request.ContactName = user.Name;
-        request.ContactPhone = user.Phone;
+        if (user.IsCompany)
+        {
+            var contacts = BuildCompanyContacts(user);
+            var selected = contacts.FirstOrDefault(x => string.Equals(x.Phone, request.ContactPhone, StringComparison.OrdinalIgnoreCase)) ?? contacts.FirstOrDefault();
+            request.ContactName = selected?.Name ?? user.Name;
+            request.ContactPhone = selected?.Phone ?? user.Phone;
+            var visiblePhones = (request.VisibleContactPhones ?? request.ContactPhone ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            visiblePhones.Add(request.ContactPhone);
+            request.VisibleContactPhones = string.Join("|", visiblePhones);
+            request.AdditionalContactPhones = string.Join("|", contacts.Where(x => visiblePhones.Contains(x.Phone) && !string.Equals(x.Phone, request.ContactPhone, StringComparison.OrdinalIgnoreCase)).Select(x => x.Phone));
+        }
+        else
+        {
+            request.ContactName = user.Name;
+            request.ContactPhone = user.Phone;
+            request.AdditionalContactPhones = null;
+            request.VisibleContactPhones = null;
+        }
         request.ContactEmail = user.Email;
         request.PublisherMode = "Account";
         request.VideoUrl = string.IsNullOrWhiteSpace(request.VideoUrl) ? null : request.VideoUrl.Trim();
@@ -2219,6 +2256,18 @@ public partial class ContentController(
     /// Si en el futuro se quiere una política mejor, este es el único punto a reemplazar
     /// por lógica de bounding box, zoom, clustering o relevancia geográfica.
     /// </summary>
+    private static List<CompanyPublicationContactOption> BuildCompanyContacts(ApplicationUser? user)
+    {
+        if (user is null || !user.IsCompany) return [];
+        return new[]
+        {
+            new CompanyPublicationContactOption { Name = user.CompanyContactName ?? user.Name, Phone = user.Phone },
+            new CompanyPublicationContactOption { Name = user.CompanyContactName2 ?? string.Empty, Phone = user.CompanyContactPhone2 ?? string.Empty },
+            new CompanyPublicationContactOption { Name = user.CompanyContactName3 ?? string.Empty, Phone = user.CompanyContactPhone3 ?? string.Empty },
+            new CompanyPublicationContactOption { Name = user.CompanyContactName4 ?? string.Empty, Phone = user.CompanyContactPhone4 ?? string.Empty }
+        }.Where(x => !string.IsNullOrWhiteSpace(x.Phone)).ToList();
+    }
+
     private static List<Publication> LimitMapPublications(IEnumerable<Publication> publications, int maxItems)
     {
         return publications

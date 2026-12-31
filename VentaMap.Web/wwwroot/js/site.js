@@ -10087,7 +10087,9 @@
 
   function serializeCreateForm(form) {
     const value = name => form.querySelector(`[name="${name}"]`)?.value ?? "";
+    const checkedValue = name => form.querySelector(`[name="${name}"]:checked`)?.value ?? "";
     const checked = name => Boolean(form.querySelector(`[name="${name}"]`)?.checked);
+    const checkedValues = name => Array.from(form.querySelectorAll(`[name="${name}"]:checked`)).map(input => input.value).join("|");
     const noLocation = checked("noLocation");
     const dynamicFields = Array.from(form.querySelectorAll("[data-dynamic-input]"))
       .map(input => {
@@ -10123,8 +10125,10 @@
       videoUrl: value("videoUrl") || null,
       primaryMediaType: value("videoUrl") ? (value("primaryMediaType") || "video") : "video",
       contactEmail: null,
+      showContactEmail: checked("showContactEmail"),
       contactName: null,
-      contactPhone: null,
+      contactPhone: checkedValue("contactPhone") || null,
+      visibleContactPhones: checkedValues("visibleContactPhones"),
       featured: checked("featured"),
       createdWithAi: value("createdWithAi") === "true",
       latitude: noLocation ? null : numberOrNull(value("latitude")),
@@ -10176,6 +10180,24 @@
       publisherMode: "Account"
     };
   }
+
+  document.addEventListener("change", event => {
+    const input = event.target;
+    if (!input.matches?.(".company-primary-contact") || !input.checked) return;
+    document.querySelectorAll(".company-primary-contact").forEach(other => {
+      if (other !== input) {
+        other.checked = false;
+        const otherVisible = other.closest(".company-contact-selection-row")?.querySelector('input[name="visibleContactPhones"]');
+        if (otherVisible) otherVisible.disabled = false;
+      }
+    });
+    const row = input.closest(".company-contact-selection-row");
+    const visible = row?.querySelector('input[name="visibleContactPhones"]');
+    if (visible) {
+      visible.checked = true;
+      visible.disabled = true;
+    }
+  });
 
   function numberOrNull(value) {
     return parseLocalizedNumber(value);

@@ -16,7 +16,10 @@ public class PublicationCreateRequest
     public string ImagesCsv { get; set; } = string.Empty;
     public string? ContactName { get; set; }
     public string? ContactPhone { get; set; }
+    public string? AdditionalContactPhones { get; set; }
+    public string? VisibleContactPhones { get; set; }
     public string? ContactEmail { get; set; }
+    public bool ShowContactEmail { get; set; } = true;
     public bool Featured { get; set; }
     public bool CreatedWithAi { get; set; }
     public string? VideoUrl { get; set; }

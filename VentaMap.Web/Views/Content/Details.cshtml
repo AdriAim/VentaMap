@@ -28,10 +28,10 @@ else
         && publication.IsActive;
     var showSiteChatAction = owner?.AllowsSiteChat == true
         && publication.IsActive;
-    var canEmail = owner?.RespondsEmails == true || (owner is null && !string.IsNullOrWhiteSpace(publication.ContactEmail));
+    var canEmail = publication.ShowContactEmail && (owner?.RespondsEmails == true || (owner is null && !string.IsNullOrWhiteSpace(publication.ContactEmail)));
     var contactEmail = publication.ContactEmail ?? owner?.Email ?? string.Empty;
     var contactPhone = publication.ContactPhone ?? owner?.Phone ?? string.Empty;
-    var primaryContactName = owner?.IsCompany == true ? owner.CompanyContactName : null;
+    var primaryContactName = owner?.IsCompany == true ? publication.ContactName : null;
     string GetWhatsAppMessage(string? contactName)
     {
         var name = string.IsNullOrWhiteSpace(contactName)
@@ -44,11 +44,20 @@ else
         $"https://web.whatsapp.com/send?phone={phoneNumber}&text={Uri.EscapeDataString(GetWhatsAppMessage(contactName))}";
     var companyExtraContacts = new[]
     {
+        new { Name = owner?.CompanyContactName, Phone = owner?.Phone },
         new { Name = owner?.CompanyContactName2, Phone = owner?.CompanyContactPhone2 },
         new { Name = owner?.CompanyContactName3, Phone = owner?.CompanyContactPhone3 },
         new { Name = owner?.CompanyContactName4, Phone = owner?.CompanyContactPhone4 }
     }
-    .Where(contact => owner?.IsCompany == true && !string.IsNullOrWhiteSpace(contact.Phone))
+    .Where(contact => owner?.IsCompany == true
+        && !string.IsNullOrWhiteSpace(contact.Phone)
+        && !string.Equals(contact.Phone, contactPhone, StringComparison.OrdinalIgnoreCase)
+        && ((publication.AdditionalContactPhones ?? string.Empty)
+            .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Contains(contact.Phone, StringComparer.OrdinalIgnoreCase)
+            || (publication.VisibleContactPhones ?? string.Empty)
+            .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Contains(contact.Phone, StringComparer.OrdinalIgnoreCase)))
     .ToList();
     var canCall = owner?.AcceptsCalls == true || (owner is null && !string.IsNullOrWhiteSpace(publication.ContactPhone));
     var canWhatsApp = owner?.RespondsWhatsApp == true || (owner is null && !string.IsNullOrWhiteSpace(publication.ContactPhone));

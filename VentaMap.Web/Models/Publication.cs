@@ -38,7 +38,14 @@ public class Publication
     public string ContactPhone { get; set; } = string.Empty;
 
     [StringLength(160)]
+    public string? AdditionalContactPhones { get; set; }
+
+    [StringLength(160)]
+    public string? VisibleContactPhones { get; set; }
+
+    [StringLength(160)]
     public string? ContactEmail { get; set; }
+    public bool ShowContactEmail { get; set; } = true;
 
     public PublicationStatus Status { get; set; } = PublicationStatus.Active;
 

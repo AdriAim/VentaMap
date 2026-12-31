@@ -287,7 +287,10 @@ public class PublicationService(
             LongDescription = input.LongDescription,
             ContactName = input.ContactName ?? string.Empty,
             ContactPhone = input.ContactPhone ?? string.Empty,
+            AdditionalContactPhones = input.AdditionalContactPhones,
+            VisibleContactPhones = input.VisibleContactPhones,
             ContactEmail = input.ContactEmail,
+            ShowContactEmail = input.ShowContactEmail,
             Status = status,
             Featured = input.Featured,
             CreatedWithAi = input.CreatedWithAi,
@@ -713,6 +716,12 @@ public class PublicationService(
         publication.Featured = input.Featured;
         publication.CreatedWithAi |= input.CreatedWithAi;
         publication.InternalNotes = input.InternalNotes;
+        publication.ContactName = input.ContactName ?? publication.ContactName;
+        publication.ContactPhone = input.ContactPhone ?? publication.ContactPhone;
+        publication.ContactEmail = input.ContactEmail;
+        publication.ShowContactEmail = input.ShowContactEmail;
+        publication.AdditionalContactPhones = input.AdditionalContactPhones;
+        publication.VisibleContactPhones = input.VisibleContactPhones;
 
         if (!input.NoLocation && input.Latitude.HasValue && input.Longitude.HasValue)
         {

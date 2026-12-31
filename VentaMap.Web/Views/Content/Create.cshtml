@@ -212,6 +212,33 @@
             </section>
 
             @{ var maxImages = Model.IsCompanyAccount ? 30 : 10; }
+            @if (Model.IsCompanyAccount && Model.CompanyContacts.Count > 0)
+                {
+                    <section class="detail-panel company-publication-contacts">
+                        <div class="section-heading">
+                            <span class="eyebrow create-step-label">Contacto del anuncio</span>
+                            <p>Marcá un número como principal y elegí cuáles querés mostrar en el anuncio.</p>
+                        </div>
+                        <div class="stack-form company-contact-selection">
+                            <div class="company-contact-selection-head"><span>Contacto</span><span>Principal</span><span>Mostrar</span></div>
+                            @{ var visibleContactPhones = (Model.Input.VisibleContactPhones ?? Model.Input.ContactPhone ?? string.Empty)
+                                    .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                                    .ToHashSet(StringComparer.OrdinalIgnoreCase); }
+                            @foreach (var contact in Model.CompanyContacts)
+                            {
+                                <div class="company-contact-selection-row">
+                                    <span><strong>@contact.Name</strong><small>@contact.Phone</small></span>
+                                    <input type="checkbox" class="company-primary-contact" name="contactPhone" value="@contact.Phone" @(contact.Phone == Model.Input.ContactPhone ? "checked" : null) aria-label="Marcar como principal" />
+                                    <input type="checkbox" name="visibleContactPhones" value="@contact.Phone" @(visibleContactPhones.Contains(contact.Phone) ? "checked" : null) @(contact.Phone == Model.Input.ContactPhone ? "disabled" : null) />
+                                </div>
+                            }
+                            <label class="company-email-visibility">
+                                <span>Mostrar email: @Model.Input.ContactEmail</span>
+                                <input type="checkbox" name="showContactEmail" checked="@(Model.Input.ShowContactEmail ? "checked" : null)" />
+                            </label>
+                        </div>
+                    </section>
+                }
             <section class="detail-panel create-uploads-panel">
                 <div class="section-heading">
                     <span class="eyebrow create-step-label">Paso 2 - Imágenes</span>
