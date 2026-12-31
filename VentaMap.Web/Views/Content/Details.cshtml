@@ -340,7 +340,9 @@ else
             }
             else
             {
-                <p class="detail-person-contact-name"><strong>@publication.ContactName</strong></p>
+                <div class="detail-person-card">
+                    <strong>@publication.ContactName</strong>
+                </div>
             }
             @if (canStartChat || (!Model.IsAuthenticated && showSiteChatAction))
             {
