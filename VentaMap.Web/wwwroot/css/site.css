@@ -7190,7 +7190,7 @@ a.map-advertiser-card:focus-visible {
 }
 
 .detail-person-card {
-  width: min(100%, 50%);
+  width: calc((100% - 1.8rem) / 3);
   display: flex;
   align-items: center;
   justify-content: center;
