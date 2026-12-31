@@ -1011,7 +1011,8 @@ public partial class ContentController(
             ContactName = publication.ContactName,
             ContactPhone = publication.ContactPhone,
             AdditionalContactPhones = publication.AdditionalContactPhones,
-            VisibleContactPhones = publication.VisibleContactPhones,
+            VisibleContactPhones = publication.VisibleContactPhones
+                ?? string.Join("|", BuildCompanyContacts(user).Select(x => x.Phone)),
             ContactEmail = publication.ContactEmail,
             ShowContactEmail = publication.ShowContactEmail,
             Operation = publication.OperationType?.ToDisplayName(),

@@ -7189,6 +7189,12 @@ a.map-advertiser-card:focus-visible {
   margin-bottom: 1.1rem;
 }
 
+.detail-person-contact-name {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: #4d5f80;
+}
+
 @media (max-width: 780px) {
   .detail-contact-chat {
     width: 100%;
